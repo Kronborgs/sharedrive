@@ -103,6 +103,29 @@ function toGB(g: number) { return Math.round(g * 1024 * 1024 * 1024) }
 function MB(n: number) { return n / (1024 * 1024) }
 function toMB(m: number) { return Math.round(m * 1024 * 1024) }
 
+function buildFormValues(data: SystemSettings | undefined): FormValues | undefined {
+  if (!data) return undefined
+  return {
+    ...data,
+    default_quota_bytes: GB(data.default_quota_bytes),
+    max_upload_bytes: MB(data.max_upload_bytes),
+    direct_upload_url: data.direct_upload_url ?? '',
+    playlist_max_tracks: data.playlist_max_tracks ?? 200,
+    rooms_enabled: data.rooms_enabled ?? false,
+    rooms_voice_enabled: data.rooms_voice_enabled ?? false,
+    rooms_chat_max_length: data.rooms_chat_max_length ?? 4000,
+    rooms_message_retention_days: data.rooms_message_retention_days ?? 0,
+    rooms_backup_enabled: data.rooms_backup_enabled ?? true,
+    rooms_max_data_bytes: MB(data.rooms_max_data_bytes ?? 500 * 1024 * 1024),
+    rooms_guest_uploads_enabled: data.rooms_guest_uploads_enabled ?? false,
+    rooms_guest_upload_max_file_bytes: MB(data.rooms_guest_upload_max_file_bytes ?? 25 * 1024 * 1024),
+    rooms_guest_upload_max_files_session: data.rooms_guest_upload_max_files_session ?? 10,
+    rooms_guest_upload_max_files_room_day: data.rooms_guest_upload_max_files_room_day ?? 100,
+    mfa_email_enabled: data.mfa_email_enabled ?? false,
+    mfa_email_mode: data.mfa_email_mode ?? 'backup',
+  }
+}
+
 function buildSettingsPayload(values: FormValues, smtpPassword: string): Record<string, unknown> {
   const body: Record<string, unknown> = {
     ...values,
@@ -154,9 +177,7 @@ function SettingsPage() {
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<FormValues>({
     resolver: zodResolver(settingsSchema),
-    values: data
-      ? { ...data, default_quota_bytes: GB(data.default_quota_bytes), max_upload_bytes: MB(data.max_upload_bytes), direct_upload_url: data.direct_upload_url ?? '', playlist_max_tracks: data.playlist_max_tracks ?? 200, rooms_enabled: data.rooms_enabled ?? false, rooms_voice_enabled: data.rooms_voice_enabled ?? false, rooms_chat_max_length: data.rooms_chat_max_length ?? 4000, rooms_message_retention_days: data.rooms_message_retention_days ?? 0, rooms_backup_enabled: data.rooms_backup_enabled ?? true, rooms_max_data_bytes: MB(data.rooms_max_data_bytes ?? 500 * 1024 * 1024), rooms_guest_uploads_enabled: data.rooms_guest_uploads_enabled ?? false, rooms_guest_upload_max_file_bytes: MB(data.rooms_guest_upload_max_file_bytes ?? 25 * 1024 * 1024), rooms_guest_upload_max_files_session: data.rooms_guest_upload_max_files_session ?? 10, rooms_guest_upload_max_files_room_day: data.rooms_guest_upload_max_files_room_day ?? 100, mfa_email_enabled: data.mfa_email_enabled ?? false, mfa_email_mode: data.mfa_email_mode ?? 'backup' }
-      : undefined,
+    values: buildFormValues(data),
   })
 
   const [customSMTPSelected, setCustomSMTPSelected] = useState(false)

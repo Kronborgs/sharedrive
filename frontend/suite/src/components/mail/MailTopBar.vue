@@ -6,7 +6,6 @@ import {
   RefreshCw,
   Wifi,
   WifiOff,
-  Plus,
   X,
   HelpCircle,
   PanelLeftClose,
@@ -229,7 +228,7 @@ function toggleLayout() {
       </div>
     </div>
 
-    <!-- Højre: Layout-skifter, Sieve-Filtre, Undo, Tema, Hjælp, Sync, Ny e-mail & Konto -->
+    <!-- Højre: Layout-skifter, Sieve-Filtre, Undo, Tema, Hjælp, Sync & Konto -->
     <div class="flex items-center gap-1.5 shrink-0">
       <button
         v-if="!isMobile"
@@ -404,16 +403,6 @@ function toggleLayout() {
           </div>
         </div>
       </div>
-
-      <!-- Ny e-mail -->
-      <button
-        type="button"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg dav-theme-btn text-xs font-semibold shadow-sm transition"
-        @click="store.openComposeModal('NEW')"
-      >
-        <Plus class="w-4 h-4" />
-        <span class="hidden sm:inline">Ny e-mail</span>
-      </button>
 
       <SuiteTopActions />
     </div>

@@ -12,21 +12,31 @@ const mailStore = useMailStore();
 const contactsStore = useContactsStore();
 const { currentTheme } = useTheme();
 const { isMobile } = useViewport();
+
+function composeMail() {
+  if (!suiteStore.isAnyModuleEnabled('mail')) return;
+  suiteStore.setActiveModule('mail');
+  if (!mailStore.isComposeModalOpen) mailStore.openComposeModal('NEW');
+}
 </script>
 
 <template>
   <div class="flex items-center gap-2 shrink-0">
-    <!-- Kompakt Sharedrive-ikon med online/offline prik -->
-    <div
-      class="relative w-8 h-8 rounded-xl border border-white/15 bg-black/25 flex items-center justify-center shadow-sm shrink-0"
-      :title="`Sharedrive — ${suiteStore.username} (${suiteStore.isOnline ? 'Online' : 'Offline'})`"
+    <!-- Skriv mail via ikonet; behold online/offline-prikken. -->
+    <button
+      type="button"
+      class="relative w-8 h-8 rounded-xl border border-white/15 bg-black/25 flex items-center justify-center shadow-sm shrink-0 enabled:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-default"
+      :disabled="!suiteStore.isAnyModuleEnabled('mail')"
+      :aria-label="`Ny e-mail — ${suiteStore.username} (${suiteStore.isOnline ? 'Online' : 'Offline'})`"
+      :title="`Ny e-mail — ${suiteStore.username} (${suiteStore.isOnline ? 'Online' : 'Offline'})`"
+      @click="composeMail"
     >
       <img :src="logoUrl" alt="Sharedrive" class="w-5 h-5" />
       <span
         class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-slate-900"
         :class="suiteStore.isOnline ? 'bg-emerald-400' : 'bg-amber-400'"
       ></span>
-    </div>
+    </button>
 
     <!-- Segmenteret Modulskifter: Mail / Kalender / Kontakter (skjules på mobil/tablet hvor bundmenuen bruges) -->
     <nav

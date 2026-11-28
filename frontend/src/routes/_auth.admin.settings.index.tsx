@@ -159,6 +159,7 @@ function SettingsPage() {
       : undefined,
   })
 
+  const [customSMTPSelected, setCustomSMTPSelected] = useState(false)
   const [smtpPassword, setSmtpPassword] = useState('')
   const [testRecipient, setTestRecipient] = useState('')
   const [smtpResult, setSmtpResult] = useState<{ ok: boolean; msg: string } | null>(null)
@@ -226,9 +227,10 @@ function SettingsPage() {
   const smtpHost = watch('smtp_host')
   const smtpPort = watch('smtp_port')
   const smtpTls = watch('smtp_tls')
-  const selectedSMTPProvider = resolveSMTPProvider(smtpHost, smtpPort, smtpTls)
+  const selectedSMTPProvider = customSMTPSelected ? 'custom' : resolveSMTPProvider(smtpHost, smtpPort, smtpTls)
 
   const onSMTPProviderChange = (provider: SMTPProviderId) => {
+    setCustomSMTPSelected(provider === 'custom')
     if (provider === 'custom') return
     const preset = SMTP_PROVIDER_PRESETS[provider]
     setValue('smtp_host', preset.host, { shouldDirty: true })

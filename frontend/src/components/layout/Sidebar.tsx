@@ -735,7 +735,14 @@ function SidebarTopPlayer({ playlist, currentTrack, playerTarget, open, onToggle
   onSeek: (e: React.MouseEvent<HTMLElement>) => void
   t: ReturnType<typeof useI18n>['t']
 }>) {
-  if (!playerTarget || !playlist.activePlaylistId) return null
+  if (!playerTarget) return null
+  if (!playlist.activePlaylistId) {
+    return createPortal(
+      <button type="button" onClick={onShowAddMusic} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-(--app-border)">
+        <Music size={16} /> {t('player.addMusic')}
+      </button>, playerTarget
+    )
+  }
 
   return createPortal(
         <div className="relative flex min-w-0 items-center gap-1">
@@ -818,7 +825,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
   const canUseFiles = productAllowed("files")
   const canUseNotes = productAllowed("notes")
   const canUseMusic = productAllowed("music")
-  const canUseMediaPlayer = !isGuest && !user?.rooms_only_account && !roomsApp && canUseMusic
+  const canUseMediaPlayer = !isGuest && !user?.rooms_only_account && canUseMusic
   const roomsAvailable = systemSettings?.rooms_enabled && user?.rooms_access_enabled !== false
   const { data: rooms = [] } = useQuery({
     queryKey: ['rooms'],
@@ -935,7 +942,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
             </div>
           )}
 
-          {canUseMediaPlayer && <div className={cn(collapsed && "md:hidden")}><SidebarDesktopPlayer
+          {canUseMediaPlayer && <div className={cn((collapsed || roomsApp) && "md:hidden")}><SidebarDesktopPlayer
             playlist={playlist}
             currentTrack={currentTrack}
             playerExpanded={playerExpanded}
@@ -1023,7 +1030,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
         />
       </aside>
 
-      {canUseMediaPlayer && collapsed && <SidebarTopPlayer
+      {canUseMediaPlayer && (collapsed || roomsApp) && <SidebarTopPlayer
         playlist={playlist}
         currentTrack={currentTrack}
         playerTarget={playerTarget}

@@ -295,7 +295,7 @@ If a connection test fails, check the result for each protocol. Verify the mailb
 - **Shuffle mode** — randomises track order; toggles with a single click; highlighted when active
 - **Cross-device state sync** — active playlist, current track index, volume and shuffle mode are saved server-side (per user) and restored on any device or browser after login; instant hydration from localStorage on same device
 - Add files or folders to the current playlist from the context menu ("Add to playlist")
-- Playlist files are editable (add/remove tracks, max 50)
+- Playlist files are editable (add/remove tracks, with an administrator-configured limit)
 - **Upload folder** — select an entire local folder from the Files toolbar; Sharedrive recreates the folder hierarchy on the server and uploads each file into the correct subfolder
 
 ### Notes

@@ -308,13 +308,13 @@ function FilesPage() {
     _folder: FileItem,
     audioFiles: FileItem[],
     existingM3u: FileItem | null,
-    mode: 'all' | 'first50' | 'random50',
+    mode: 'all' | 'first' | 'random',
   ) => {
     let selectedFiles = audioFiles
-    if (mode === 'random50') {
-      selectedFiles = shuffleArray(audioFiles).slice(0, 50)
-    } else if (mode === 'first50') {
-      selectedFiles = audioFiles.slice(0, 50)
+    if (mode === 'random') {
+      selectedFiles = shuffleArray(audioFiles).slice(0, playlistMaxTracks)
+    } else if (mode === 'first') {
+      selectedFiles = audioFiles.slice(0, playlistMaxTracks)
     }
     const ids = selectedFiles.map(f => f.id)
 
@@ -333,7 +333,7 @@ function FilesPage() {
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : 'Kunne ikke oprette playlist')
     }
-  }, [qc, setPlaylist])
+  }, [qc, setPlaylist, playlistMaxTracks])
 
   const handleBackupContextAction = useCallback(async (item: FileItem) => {
     try {
@@ -384,10 +384,10 @@ function FilesPage() {
         if (result.added > 0)
           toast.success(`${result.added} ${result.added === 1 ? 'nummer' : 'numre'} tilføjet til playlist`)
         else
-          toast.info('Alle numre er allerede i playlisten eller den er fuld (max 50)')
+          toast.info(t('misc.allInPlaylist', { max: playlistMaxTracks }))
         return
       }
-      if (audio.length <= 50) {
+      if (audio.length <= playlistMaxTracks) {
         await doCreateFolderPlaylist(item, audio, existingM3u, 'all')
       } else {
         setFolderPlaylistJob({ folder: item, audioFiles: audio, existingM3u })
@@ -395,7 +395,7 @@ function FilesPage() {
     } catch {
       toast.error(t('toast.couldNotReadFolder'))
     }
-  }, [activePlaylistId, addTracks, doCreateFolderPlaylist, t])
+  }, [activePlaylistId, addTracks, doCreateFolderPlaylist, playlistMaxTracks, t])
 
   const handleAddToQueueContextAction = useCallback(async (item: FileItem) => {
     try {
@@ -403,12 +403,12 @@ function FilesPage() {
       if (result.added > 0) {
         toast.success(`„${item.name}“ tilføjet til køen`)
       } else if (result.skipped > 0) {
-        toast.info('Nummeret er allerede i køen eller køen er fuld (max 50)')
+        toast.info(t('misc.alreadyInQueue', { max: playlistMaxTracks }))
       }
     } catch {
       toast.error(t('toast.moveFailed'))
     }
-  }, [addTracks, t])
+  }, [addTracks, playlistMaxTracks, t])
 
   const handleAddToPlayerContextAction = useCallback(async (item: FileItem) => {
     try {
@@ -1073,7 +1073,7 @@ function FilesPage() {
               <p className="text-sm text-muted">
                 Mappen “{folderPlaylistJob.folder.name}” indeholder{' '}
                 <span className="font-medium text-zinc-700 dark:text-slate-200">{folderPlaylistJob.audioFiles.length}</span>{' '}
-                lydfiler — en playlist kan max indeholde 50 numre.
+                {t('misc.playlistFolderInfo', { max: playlistMaxTracks })}
               </p>
             </div>
             <div className="flex flex-col gap-2">
@@ -1082,22 +1082,22 @@ function FilesPage() {
                   folderPlaylistJob.folder,
                   folderPlaylistJob.audioFiles,
                   folderPlaylistJob.existingM3u,
-                  'first50',
+                  'first',
                 ))}
                 className="w-full px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors"
               >
-                {t('playlist.first50')}
+                {t('playlist.firstTracks', { max: playlistMaxTracks })}
               </button>
               <button type="button"
                 onClick={() => ignorePromise(doCreateFolderPlaylist(
                   folderPlaylistJob.folder,
                   folderPlaylistJob.audioFiles,
                   folderPlaylistJob.existingM3u,
-                  'random50',
+                  'random',
                 ))}
                 className="w-full px-4 py-2 rounded-lg border border-zinc-200 dark:border-[#2d3148] text-sm font-medium text-zinc-700 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-[#2d3148] transition-colors"
               >
-                {t('playlist.random50')}
+                {t('playlist.randomTracks', { max: playlistMaxTracks })}
               </button>
               <button type="button"
                 onClick={() => setFolderPlaylistJob(null)}

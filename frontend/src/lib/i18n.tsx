@@ -550,7 +550,7 @@ const translations = {
   'toast.createFolderFailed':{ da: 'Kunne ikke oprette mappe', en: 'Failed to create folder' },
   'toast.createDocFailed':{ da: 'Kunne ikke oprette dokument', en: 'Failed to create document' },
   'toast.noAudioFiles':{ da: 'Ingen lydfiler fundet i denne mappe', en: 'No audio files found in this folder' },
-  'toast.playlistFull':{ da: 'Playlisten er fuld (max 50)', en: 'Playlist is full (max 50)' },
+  'toast.playlistFull':{ da: 'Playlisten er fuld (max {max})', en: 'Playlist is full (max {max})' },
   'toast.couldNotReadFolder':{ da: 'Kunne ikke læse mappeindhold', en: 'Could not read folder contents' },
   'toast.playlistUpdated':{ da: 'Playlist opdateret', en: 'Playlist updated' },
   'toast.itemsCouldNotTrash':{ da: 'element(er) kunne ikke flyttes til papirkurven', en: 'item(s) could not be moved to trash' },
@@ -558,8 +558,8 @@ const translations = {
 
   // ── Playlist dialog ───────────────────────────────────────────────────────
   'playlist.addToPlaylist':{ da: 'Tilføj til playlist', en: 'Add to playlist' },
-  'playlist.first50':  { da: 'Første 50 numre',  en: 'First 50 tracks' },
-  'playlist.random50': { da: 'Vælg 50 tilfældigt', en: 'Pick 50 randomly' },
+  'playlist.firstTracks':  { da: 'Første {max} numre',  en: 'First {max} tracks' },
+  'playlist.randomTracks': { da: 'Vælg {max} tilfældigt', en: 'Pick {max} randomly' },
 
   // ── Music player ─────────────────────────────────────────────────────────
   'player.previous':   { da: 'Forrige',          en: 'Previous' },
@@ -664,10 +664,10 @@ const translations = {
   'misc.addedToBackup': { da: 'tilføjet til auto backup', en: 'added to auto backup' },
   'misc.setupBackupFirst': { da: 'Opsæt backup først', en: 'Set up backup first' },
   'misc.addedToQueue':  { da: 'tilføjet til køen', en: 'added to queue' },
-  'misc.alreadyInQueue':{ da: 'Nummeret er allerede i køen eller køen er fuld (max 50)', en: 'Track is already in the queue or queue is full (max 50)' },
-  'misc.allInPlaylist': { da: 'Alle numre er allerede i playlisten eller den er fuld (max 50)', en: 'All tracks are already in the playlist or it is full (max 50)' },
+  'misc.alreadyInQueue':{ da: 'Nummeret er allerede i køen eller køen er fuld (max {max})', en: 'Track is already in the queue or queue is full (max {max})' },
+  'misc.allInPlaylist': { da: 'Alle numre er allerede i playlisten eller den er fuld (max {max})', en: 'All tracks are already in the playlist or it is full (max {max})' },
   'misc.tracksAdded':   { da: 'nummer tilføjet til playlist', en: 'track(s) added to playlist' },
-  'misc.playlistFolderInfo': { da: 'lydfiler — en playlist kan max indeholde 50 numre.', en: 'audio files — a playlist can contain max 50 tracks.' },
+  'misc.playlistFolderInfo': { da: 'lydfiler — en playlist kan max indeholde {max} numre.', en: 'audio files — a playlist can contain max {max} tracks.' },
 
   // ── Shared / public link page ─────────────────────────────────────────────
   'shared.sharedWithYou':{ da: 'Delt med dig',   en: 'Shared with you' },

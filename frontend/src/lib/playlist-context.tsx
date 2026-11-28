@@ -562,7 +562,7 @@ export function PlaylistProvider({ children }: Readonly<{ children: ReactNode }>
     if (!activePlaylistId) return { added: 0, skipped: 0 }
     const existing = new Set(tracks.map(t => t.id))
     const toAdd = fileIds.filter(id => !existing.has(id))
-    const available = playlistMaxTracks - tracks.length
+    const available = Math.max(0, playlistMaxTracks - tracks.length)
     const adding = toAdd.slice(0, available)
     const skipped = fileIds.length - adding.length
     if (adding.length === 0) return { added: 0, skipped }

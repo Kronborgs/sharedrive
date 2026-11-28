@@ -1435,7 +1435,7 @@ func (h *Handler) PlaylistTracks(w http.ResponseWriter, r *http.Request) {
 }
 
 // UpdatePlaylist handles PUT /api/v1/files/{id}/playlist/tracks.
-// Replaces the playlist content with a new ordered list of file IDs (1–50).
+// Replaces the playlist content with a new ordered list of file IDs, subject to the configured limit.
 func (h *Handler) UpdatePlaylist(w http.ResponseWriter, r *http.Request) {
 	actor := middleware.UserFromContext(r.Context())
 	id := chi.URLParam(r, "id")

@@ -93,7 +93,7 @@ export function Header({ user, onMenuToggle, playerTargetRef }: Readonly<{ user?
   }
 
   return (
-    <header className="app-chrome h-14 shrink-0 flex items-center gap-3 px-4 bg-white dark:bg-(--app-chrome-bg) border-b border-zinc-200 dark:border-(--app-border)">
+    <header className="app-chrome relative z-30 h-14 shrink-0 flex items-center gap-3 px-4 bg-white dark:bg-(--app-chrome-bg) border-b border-zinc-200 dark:border-(--app-border)">
       {/* Hamburger — mobile only */}
       <button type="button"
         onClick={onMenuToggle}

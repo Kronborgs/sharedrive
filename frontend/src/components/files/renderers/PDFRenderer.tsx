@@ -23,19 +23,14 @@ export function PDFRenderer({ url, loadingText = 'Loading PDF…' }: Readonly<PD
 
   useEffect(() => {
     let cancelled = false
-    let loadedDoc: PDFDocumentProxy | null = null
     setLoadError(false)
     // getDocument returns a PDFDocumentLoadingTask with its own .destroy()
-    const loadingTask = pdfjsLib.getDocument(url)
+    const loadingTask = pdfjsLib.getDocument({ url })
     loadingTask.promise
       .then(doc => {
         if (cancelled) {
-          // Component unmounted before load finished — destroy immediately to
-          // free the internal ArrayBuffer and worker memory.
-          doc.destroy()
           return
         }
-        loadedDoc = doc
         setPdf(doc)
         setTotalPages(doc.numPages)
         setPage(1)
@@ -48,10 +43,8 @@ export function PDFRenderer({ url, loadingText = 'Loading PDF…' }: Readonly<PD
       })
     return () => {
       cancelled = true
-      // Cancel an in-flight network load (if still pending).
-      loadingTask.destroy()
-      // Destroy the document if it already resolved — frees worker + heap memory.
-      loadedDoc?.destroy()
+      // The loading task owns the document and worker, including after loading.
+      void loadingTask.destroy().catch(err => console.error(err))
       setPdf(null)
     }
   }, [url])

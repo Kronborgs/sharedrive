@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
   {
-    ignores: ['dist/**', 'src/routeTree.gen.ts'],
+    ignores: ['**/dist/**', '**/coverage/**', 'src/routeTree.gen.ts'],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -33,6 +33,13 @@ export default [
       '@typescript-eslint/no-unused-vars': 'off',
       'react-hooks/exhaustive-deps': 'off',
       'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    // The mail suite uses Vue/Pinia stores, not React hooks.
+    files: ['suite/**/*.{ts,tsx}'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
     },
   },
   {

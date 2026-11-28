@@ -76,6 +76,7 @@ const settingsSchema = z.object({
 })
 
 type FormValues = z.infer<typeof settingsSchema>
+type FormInput = z.input<typeof settingsSchema>
 
 type Tab = 'general' | 'smtp' | 'themes' | 'mailcow' | 'onlyoffice' | 'texteditor' | 'player' | 'rooms'
 type SMTPProviderId = 'gmail' | 'microsoft365' | 'outlook' | 'yahoo' | 'zoho' | 'custom'
@@ -175,7 +176,7 @@ function SettingsPage() {
     queryFn: ({ signal }) => api.get<SystemSettings>('/api/v1/admin/settings', signal),
   })
 
-  const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<FormValues>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(settingsSchema),
     values: buildFormValues(data),
   })
@@ -248,7 +249,7 @@ function SettingsPage() {
   const smtpHost = watch('smtp_host')
   const smtpPort = watch('smtp_port')
   const smtpTls = watch('smtp_tls')
-  const selectedSMTPProvider = customSMTPSelected ? 'custom' : resolveSMTPProvider(smtpHost, smtpPort, smtpTls)
+  const selectedSMTPProvider = customSMTPSelected ? 'custom' : resolveSMTPProvider(smtpHost, Number(smtpPort), smtpTls)
 
   const onSMTPProviderChange = (provider: SMTPProviderId) => {
     setCustomSMTPSelected(provider === 'custom')
@@ -590,7 +591,7 @@ function Field({ label, error, children }: Readonly<{ label: string; error?: str
 function Toggle({
   label, description, name, register,
 }: Readonly<{
-  label: string; description: string; name: string; register: UseFormRegister<FormValues>
+  label: string; description: string; name: string; register: UseFormRegister<FormInput>
 }>) {
   return (
     <label className="flex items-start gap-3 cursor-pointer">

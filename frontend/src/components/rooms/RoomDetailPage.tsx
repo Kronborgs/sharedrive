@@ -68,7 +68,7 @@ export function RoomDetailPage({ roomID }: Readonly<{ roomID: string }>) {
   }
 
   const memberCount = membersQuery.data?.length
-  const detailGridClass = 'lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]'
+  const detailGridClass = 'lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)] lg:grid-rows-[auto_minmax(0,1fr)]'
 
   return (
     <section className="mx-auto flex h-full min-h-0 w-full max-w-[112rem] flex-col overflow-hidden animate-fade-in" aria-labelledby="room-heading">
@@ -79,7 +79,7 @@ export function RoomDetailPage({ roomID }: Readonly<{ roomID: string }>) {
       <div className="lg:hidden"><MobileRoomsInstallBanner /></div>
       <div className={`flex min-h-0 flex-1 flex-col gap-2 lg:grid lg:gap-4 lg:overflow-hidden ${detailGridClass}`}>
         <RoomConversationSidebar activeRoomID={room.id} />
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:order-1 lg:pr-4">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:col-start-1 lg:row-start-2 lg:pr-4">
           <header className="sticky top-0 z-10 shrink-0 border-b border-subtle bg-surface py-2 lg:py-3">
           <div className="flex min-w-0 items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import type { MailcowTab } from '@/lib/mailcow'
 import { consumeShareMailDraft } from '@/lib/share-mail-draft'
@@ -17,6 +18,7 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
   onClose: () => void
 }>) {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
   const iframe = useRef<HTMLIFrameElement>(null)
   const [initialTab] = useState(tab)
   const [frameSource, setFrameSource] = useState<string>()
@@ -63,6 +65,9 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
           if (message.view === 'mail') onTabChange('inbox')
           if (message.view === 'calendar' || message.view === 'contacts') onTabChange(message.view)
           break
+        case 'sharedrive-mail-unread-changed':
+          void queryClient.invalidateQueries({ queryKey: ['mailcow-inbox-unread', userId] })
+          break
         case 'sharedrive-mail-settings':
           settings()
           break
@@ -74,7 +79,7 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
     window.addEventListener('message', receive)
     sendView()
     return () => window.removeEventListener('message', receive)
-  }, [frameSource, initialTab, tab, onTabChange, onClose, settings])
+  }, [frameSource, initialTab, tab, onTabChange, onClose, settings, queryClient, userId])
 
   if (fallback) return <MailcowWorkspace userId={userId} accountKey={accountKey} username={username} tab={tab} settings={settings} draft={fallback.draft} />
   if (!frameSource) return <p className="p-4 text-sm text-muted">{t('settings.loading')}</p>

@@ -31,6 +31,12 @@ const { isMobile } = useViewport();
 
 const calendarViewRef = ref<InstanceType<typeof CalendarView> | null>(null);
 
+watch(() => mailStore.inboxUnreadCount, () => {
+  if (suiteStore.isAuthenticated && !suiteStore.isPublicShareMode && window.parent !== window) {
+    window.parent.postMessage({ type: 'sharedrive-mail-unread-changed' }, window.location.origin);
+  }
+});
+
 const isAnyModalOpen = computed(
   () =>
     suiteStore.isLoginModalOpen ||

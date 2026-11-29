@@ -125,6 +125,16 @@ function getAccountNav(user: AppUser, roomsAvailable: boolean | undefined) {
 function MailSidebarLinks({ user, close, collapsed }: Readonly<{ user: AppUser; close?: () => void; collapsed?: boolean }>) {
   const { t } = useI18n()
   const mailcow = useMailcowNavigation(user)
+  const { data: folders } = useQuery({
+    queryKey: ['mailcow-inbox-unread', user?.id],
+    queryFn: ({ signal }) => api.get<Array<{ path: string; specialUse: string; unread: number }>>('/api/v1/me/mailcow/folders', signal),
+    enabled: Boolean(user?.id && mailcow.enabled && mailcow.connected && mailcow.ready),
+    refetchInterval: 120_000,
+    refetchOnWindowFocus: true,
+    retry: false,
+  })
+  const inbox = folders?.find(folder => folder.specialUse === 'inbox') ?? folders?.find(folder => folder.path.toUpperCase() === 'INBOX')
+  const unread = Math.max(0, inbox?.unread ?? 0)
   const currentView = useRouterState({ select: state => {
     if (state.location.pathname !== '/mail') return null
     const view = state.location.search.view
@@ -148,7 +158,8 @@ function MailSidebarLinks({ user, close, collapsed }: Readonly<{ user: AppUser; 
           currentView === tab && 'bg-brand-900/30 text-brand-400')}
       >
         <Icon size={16} aria-hidden="true" />
-        <span className={cn(collapsed && 'md:hidden')}>{t(tab === 'inbox' ? 'mailcowModule.tab' : `mailcowWorkspace.${tab}`)}</span>
+        <span className={cn('flex-1', collapsed && 'md:hidden')}>{t(tab === 'inbox' ? 'mailcowModule.tab' : `mailcowWorkspace.${tab}`)}</span>
+        {tab === 'inbox' && unread > 0 && <span className={cn('min-w-5 rounded-full bg-brand-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white', collapsed && 'md:absolute md:ml-5 md:-mt-5')} aria-label={t('mailcowWorkspace.unreadMessages', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
       </Link>
     )
   })

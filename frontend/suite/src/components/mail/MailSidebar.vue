@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import {
   Inbox,
   ChevronRight,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next';
 import { useMailStore } from '../../stores/mailStore';
 import { useTheme } from '../../composables/useTheme';
+import { loadMailFolderState, saveMailFolderState } from '../../services/mailFolderState';
 import { useViewport } from '../../composables/useViewport';
 import { downloadMboxFile, importEmlFile, importMboxFile } from '../../services/mailApi';
 import type { MailFolder, MailHeader } from '../../types/mail';
@@ -114,6 +115,17 @@ async function handleMboxExport() {
 }
 
 const collapsedFolders = ref(new Set<string>());
+const folderStateLoaded = ref(false);
+
+
+onMounted(async () => {
+  try {
+    collapsedFolders.value = new Set(await loadMailFolderState());
+    folderStateLoaded.value = true;
+  } catch {
+    store.notify('Mailmapper kunne ikke indlæses', 'Genindlæs siden for at hente dine gemte mappeindstillinger.', 'error');
+  }
+});
 
 type FolderRow = { folder: MailFolder; depth: number; hasChildren: boolean };
 
@@ -124,6 +136,7 @@ function folderKey(path: string, delimiter: string) {
 }
 
 const visibleFolders = computed(() => {
+  if (!folderStateLoaded.value) return [];
   const paths = new Map(store.folders.map((folder) => [folderKey(folder.path, folder.delimiter), folder.path]));
   const children = new Map<string | null, MailFolder[]>();
 
@@ -155,7 +168,12 @@ const visibleFolders = computed(() => {
 });
 
 function toggleFolder(path: string) {
-  if (!collapsedFolders.value.delete(path)) collapsedFolders.value.add(path);
+  const collapsed = !collapsedFolders.value.has(path);
+  if (collapsed) collapsedFolders.value.add(path);
+  else collapsedFolders.value.delete(path);
+  void saveMailFolderState(path, collapsed).catch(() => {
+    store.notify('Mappeindstilling blev ikke gemt', 'Kontrollér forbindelsen, og prøv at åbne eller lukke mappen igen.', 'error');
+  });
 }
 
 function selectFolder(path: string) {

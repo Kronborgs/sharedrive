@@ -343,6 +343,10 @@ export const useMailStore = defineStore('mail', () => {
     setupAutoRefreshTimer();
     folders.value = res.folders;
     syncLocalAliasesCache(res.username, res.aliases || []);
+    const sessionAliases = aliases.value;
+    void fetchAliasesApi().then(discovered => {
+      if (username.value === res.username && aliases.value === sessionAliases) syncLocalAliasesCache(res.username, discovered);
+    }).catch(() => { /* Keep the saved identities when discovery is unavailable. */ });
 
     try {
       await db.mailFolders.clear();
@@ -1315,6 +1319,10 @@ export const useMailStore = defineStore('mail', () => {
     try {
       const res = await syncMailcowAliasesApi();
       syncLocalAliasesCache(username.value, res.aliases);
+      if (!res.sources.sogoDav && !res.sources.mailcowApi) {
+        notify('Aliaser kunne ikke hentes', 'SOGo svarede ikke, og Mailcows API gav ikke et fuldstændigt svar. Gemte afsendere er stadig tilgængelige.', 'warning');
+        return false;
+      }
       const viaLabel =
         res.sources.sogoDav && res.sources.mailcowApi
           ? 'SOGo DAV + Mailcow API'
@@ -1326,8 +1334,9 @@ export const useMailStore = defineStore('mail', () => {
       notify(
         'Aliaser synkroniseret',
         `Fandt ${res.discoveredCount} adresse(r) fra ${viaLabel}. Du har i alt ${res.aliases.length} afsender-alias(er).`,
-        'success'
+        res.sources.mailcowApi ? 'success' : 'warning'
       );
+      if (!res.sources.mailcowApi) notify('Ikke alle aliaser kan nødvendigvis ses', 'SOGo kan udelade aliaser, eller Mailcows læse-API har ikke givet et fuldstændigt svar.', 'warning');
       return true;
     } catch (err: any) {
       notify(

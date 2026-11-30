@@ -232,7 +232,7 @@ async function discoverViaMailcowApi(
 
   const emails: string[] = [];
   let displayName: string | undefined;
-  let anySucceeded = false;
+  let successfulLookups = 0;
 
   const [aliasRes, domainRes, mailboxRes] = await Promise.allSettled([
     fetchMailcowJson(`${apiBase}/api/v1/get/alias/all`, apiKey),
@@ -241,7 +241,7 @@ async function discoverViaMailcowApi(
   ]);
 
   if (aliasRes.status === 'fulfilled' && Array.isArray(aliasRes.value)) {
-    anySucceeded = true;
+    successfulLookups++;
     for (const item of aliasRes.value) {
       if (!item || typeof item !== 'object') continue;
       if (!isMailcowActive((item as any).active)) continue;
@@ -257,7 +257,7 @@ async function discoverViaMailcowApi(
   }
 
   if (domainRes.status === 'fulfilled' && Array.isArray(domainRes.value)) {
-    anySucceeded = true;
+    successfulLookups++;
     const atIdx = usernameLower.indexOf('@');
     if (atIdx > 0) {
       const localPart = usernameLower.slice(0, atIdx);
@@ -282,7 +282,7 @@ async function discoverViaMailcowApi(
       ? mailboxRes.value[0]
       : mailboxRes.value;
     if (rawMailbox && typeof rawMailbox === 'object') {
-      anySucceeded = true;
+      successfulLookups++;
       const mbName = String((rawMailbox as any).name || '').trim();
       if (
         mbName &&
@@ -307,7 +307,7 @@ async function discoverViaMailcowApi(
     }
   }
 
-  return { ok: anySucceeded, emails, displayName };
+  return { ok: successfulLookups === 3, emails, displayName };
 }
 
 export async function discoverMailcowAliases(
@@ -355,7 +355,7 @@ export async function discoverMailcowAliases(
   if (aliasDiscoveryCache.size > 500) {
     aliasDiscoveryCache.clear();
   }
-  aliasDiscoveryCache.set(cacheKey, {
+  if (sogoRes.ok || apiRes.ok) aliasDiscoveryCache.set(cacheKey, {
     fetchedAt: Date.now(),
     result
   });

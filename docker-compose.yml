@@ -33,6 +33,8 @@ services:
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
       WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-}
+      MAILCOW_API_URL: ${MAILCOW_API_URL:-}
+      MAILCOW_API_KEY: ${MAILCOW_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy

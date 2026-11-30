@@ -24,6 +24,14 @@ Eksempel på svar:
 
 Hver protokol returnerer `ok` eller `failed`. Prøven viser, om kontoen kan hente sin liste over IMAP-mapper, godkende sig til SMTP og finde en læsbar SOGo-kalender og adressebog. DAV-prøven kontrollerer både samlingstypen og status for egenskaben i DAV-svaret. SMTP-prøven sender ingen mail. DAV-prøven ændrer ingen kalenderaftaler eller kontakter. Se [arbejdsplanen](../../docs/sharedrive-mailcow-plan.md) for næste etape med adskilte testkonti og skrivning.
 
+## Afsenderaliaser fra Mailcow
+
+Afsenderlisten hentes automatisk fra SOGo, når mailen åbnes. Brugeren kan også vælge **Signaturer og afsendere → Synkronisér fra Mailcow** og vælge en adresse i feltet **Afsenderadresse** ved afsendelse. SMTP-serveren afgør, om kontoen må sende fra den valgte adresse.
+
+SOGo viser ikke nødvendigvis alle aliaser. For opslag af Mailcows aliaser, aliasdomæner og eksplicitte afsenderrettigheder skal administratoren oprette en read-only API-nøgle i Mailcow, tillade Sharedrive-serverens IP i Mailcows API-konfiguration og sætte `MAILCOW_API_URL=https://mail.example.dk` og `MAILCOW_API_KEY` i Sharedrives miljø. Genstart tjenesten efter ændringen. Værten skal være den samme som brugerens gemte Mailcow-vært; nøglen bruges ikke til andre værter. Docker Compose videresender begge miljøvariabler til tjenesten. Opbevar nøglen som en hemmelighed og brug kun læseadgang.
+
+Kontrollér derefter synkroniseringen med en testkonto og send en testmail fra et alias til en ekstern modtager. En adresse, der modtager mail for kontoen, er ikke i sig selv en garanti for SMTP-afsenderrettighed.
+
 ## Aktivér modulet
 
 Standardimaget starter Node-tjenesten på loopback og lader funktionen være slået fra som standard. Gå til **Administration → Indstillinger → Mail**, og slå **Mail, Kalender og Kontakter** til. SMTP-fanen styrer stadig Sharedrives egne notifikationer.

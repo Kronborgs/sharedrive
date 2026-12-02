@@ -25,6 +25,7 @@ const maxThemeImageBytes = 8 << 20
 
 var themeAccent = regexp.MustCompile(`^#[a-fA-F0-9]{6}$`)
 var removableBuiltInThemes = map[string]bool{
+	"christmas-night": true, "christmas-forest": true, "winter-night": true, "winter-forest": true, "spring-forest": true,
 	"nordic-blue-hour": true, "vesterhavet": true, "nordic-forest": true, "arctic-night": true,
 	"neon-80s": true, "cyberpunk-city": true, "vice-sunset": true, "dark-3d-glass": true,
 	"retro-supercar": true, "deep-space-3d": true,

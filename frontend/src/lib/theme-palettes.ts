@@ -1,4 +1,7 @@
+import './seasonal-snow.css'
+
 export type ThemeId =
+  | 'christmas-night' | 'christmas-forest' | 'winter-night' | 'winter-forest' | 'spring-forest'
   | 'nordic-blue-hour'
   | 'vesterhavet'
   | 'nordic-forest'
@@ -32,6 +35,20 @@ export interface AppTheme {
 }
 
 export const THEMES: AppTheme[] = [
+  ...([
+    ['christmas-night', 'Julenat', 'Julehygge og sne', '/themes/christmas-cozy.jpg', '#c64449'],
+    ['christmas-forest', 'Juleskov', 'Julestemning og sne', '/themes/christmas-cozy.jpg', '#b63e46'],
+    ['winter-night', 'Vinternat', 'Vinterlandskab og sne', '/themes/winter-snowfall.jpg', '#77b9d1'],
+    ['winter-forest', 'Vinterskov', 'Sne og vinterstemning', '/themes/winter-snowfall.jpg', '#83b7b0'],
+    ['spring-forest', 'Forårsskov', 'Forår og blomster', '/themes/spring-blossom.jpg', '#58a878'],
+  ] as const).map(([id, name, subtitle, wallpaper, accent]) => ({
+    id, name, subtitle, wallpaper, swatch: accent, accent, accentHover: accent,
+    accentText: '#ffffff', accentSoft: `${accent}3d`, surface: 'rgba(10, 17, 25, 0.76)',
+    gridBg: 'rgba(7, 14, 22, 0.80)', loginCard: 'rgba(10, 17, 25, 0.32)',
+    border: 'rgba(230, 245, 255, 0.16)',
+    loginOverlay: 'linear-gradient(180deg, rgba(6, 12, 24, 0.18), rgba(6, 12, 24, 0.42))',
+    appOverlay: 'rgba(6, 11, 22, 0.44)',
+  })),
   {
     id: 'nordic-blue-hour',
     name: 'Nordisk Blå Time',
@@ -222,9 +239,29 @@ export const THEMES: AppTheme[] = [
 ];
 
 export const themeStorageKey = 'sharedrive-theme'
+const seasonStorageKey = 'sharedrive-theme-season-v1'
+
+export function currentThemeSeason(date = new Date()) {
+  const year = date.getFullYear()
+  const month = date.getMonth()
+  if (month === 11) return { key: `${year}-christmas`, theme: 'christmas-night' as ThemeId }
+  if (month < 3) return { key: `${year}-winter`, theme: 'winter-night' as ThemeId }
+  return { key: `${year}-spring`, theme: 'spring-forest' as ThemeId }
+}
+
+function inSeason(id: ThemeId, date = new Date()) {
+  const month = date.getMonth()
+  if (id.startsWith('christmas-')) return month === 11
+  if (id.startsWith('winter-')) return month < 3
+  return true
+}
+
+function availableThemes(all: AppTheme[], hidden: string[]) {
+  return all.filter(theme => (theme.id === 'classic-dark' || !hidden.includes(theme.id)) && inSeason(theme.id))
+}
 
 type ThemeCatalogue = { available: AppTheme[]; all: AppTheme[]; hidden: string[] }
-let catalogue: ThemeCatalogue = { available: THEMES, all: THEMES, hidden: [] }
+let catalogue: ThemeCatalogue = { available: availableThemes(THEMES, []), all: THEMES, hidden: [] }
 const catalogueListeners = new Set<() => void>()
 let refreshVersion = 0
 
@@ -251,7 +288,7 @@ export async function refreshThemeCatalogue() {
   const uploaded: AppTheme[] = (data.uploaded as UploadedTheme[]).flatMap(theme => {
     if (!/^custom-[a-f0-9-]{36}$/.test(theme.id) || !/^#[a-f0-9]{6}$/i.test(theme.accent)) return []
     return [{
-      ...THEMES[0],
+      ...THEMES.find(theme => theme.id === 'nordic-blue-hour')!,
       id: theme.id as ThemeId,
       name: theme.name,
       subtitle: '',
@@ -269,7 +306,7 @@ export async function refreshThemeCatalogue() {
     if (!color || ![color.accent, color.background, color.panel].every(value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value))) return theme
     return { ...theme, swatch: color.accent, accent: color.accent, accentHover: color.accent, accentSoft: color.accent + '3d', gridBg: color.background, surface: color.panel, customAccent: true }
   })
-  catalogue = { all, available: all.filter(theme => theme.id === 'classic-dark' || !hiddenIds.has(theme.id)), hidden }
+  catalogue = { all, available: availableThemes(all, [...hiddenIds]), hidden }
   for (const listener of catalogueListeners) listener()
   return catalogue
 }
@@ -281,6 +318,12 @@ export function getTheme(id: string | null): AppTheme | undefined {
 
 export function readTheme(): AppTheme {
   try {
+    const season = currentThemeSeason()
+    if (localStorage.getItem(seasonStorageKey) !== season.key) {
+      const seasonal = catalogue.available.find(theme => theme.id === season.theme)
+      if (seasonal) localStorage.setItem(themeStorageKey, seasonal.id)
+      localStorage.setItem(seasonStorageKey, season.key)
+    }
     const stored = localStorage.getItem(themeStorageKey) ?? localStorage.getItem('sharedrive-mail-theme-v1')
     return getTheme(stored) ?? catalogue.available[0]
   } catch {
@@ -294,4 +337,13 @@ export function saveTheme(id: ThemeId) {
   } catch {
     // The chosen theme still applies to the current page.
   }
+}
+
+export function updateSeason() {
+  const next = availableThemes(catalogue.all, catalogue.hidden)
+  if (next.map(theme => theme.id).join() !== catalogue.available.map(theme => theme.id).join()) {
+    catalogue = { ...catalogue, available: next }
+    for (const listener of catalogueListeners) listener()
+  }
+  return readTheme()
 }

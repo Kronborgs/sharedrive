@@ -1,4 +1,4 @@
-import { getTheme, readTheme, refreshThemeCatalogue, saveTheme, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from './theme-palettes'
+import { getTheme, readTheme, updateSeason, refreshThemeCatalogue, saveTheme, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from './theme-palettes'
 
 export type Theme = Exclude<ThemeId, 'classic-dark'> | 'dark'
 
@@ -48,7 +48,8 @@ export function initTheme() {
   const sync = () => { void refreshThemeCatalogue().catch(() => {}) }
   renderTheme(readTheme())
   subscribeThemeCatalogue(() => renderTheme(readTheme()))
-  window.addEventListener('focus', sync)
+  window.addEventListener('focus', () => { renderTheme(updateSeason()); sync() })
+  window.setInterval(() => renderTheme(updateSeason()), 60_000)
   window.addEventListener('storage', event => {
     if (event.key === themeStorageKey || event.key === null) renderTheme(readTheme())
   })

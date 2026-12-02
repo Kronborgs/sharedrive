@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue';
-import { getTheme, readTheme, saveTheme, refreshThemeCatalogue, getThemeCatalogue, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from '../../../src/lib/theme-palettes';
+import { getTheme, readTheme, updateSeason, saveTheme, refreshThemeCatalogue, getThemeCatalogue, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from '../../../src/lib/theme-palettes';
 
 export type { ThemeId } from '../../../src/lib/theme-palettes';
 
@@ -41,7 +41,8 @@ window.addEventListener('storage', event => {
 function refreshThemes() {
   void refreshThemeCatalogue().catch(() => {});
 }
-window.addEventListener('focus', refreshThemes);
+window.addEventListener('focus', () => { updateSeason(); syncTheme(); refreshThemes(); });
+window.setInterval(() => { updateSeason(); syncTheme(); }, 60_000);
 refreshThemes();
 
 export function useTheme() {

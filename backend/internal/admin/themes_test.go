@@ -56,7 +56,7 @@ func TestUpdateThemeAnimationRejectsInvalidRequests(t *testing.T) {
 		status   int
 	}{
 		{"winter-night", `{}`, http.StatusBadRequest},
-		{"winter-night", `{"enabled":"yes"}`, http.StatusBadRequest},
+		{"winter-night", `{"effect":"invalid"}`, http.StatusBadRequest},
 		{"unknown", `{"enabled":true}`, http.StatusNotFound},
 	} {
 		request := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tc.body))

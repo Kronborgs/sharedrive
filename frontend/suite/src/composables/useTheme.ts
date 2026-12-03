@@ -10,7 +10,7 @@ function applyThemeToDocument(theme: AppTheme) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.dataset.theme = theme.id;
-  root.toggleAttribute('data-animation-disabled', theme.animationEnabled === false);
+  root.dataset.themeEffect = theme.effect ?? 'none';
   root.dataset.hasWallpaper = theme.wallpaper ? 'true' : 'false';
   root.style.setProperty('--theme-accent', theme.accent);
   root.style.setProperty('--theme-accent-hover', theme.accentHover);

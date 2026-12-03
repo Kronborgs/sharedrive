@@ -48,4 +48,27 @@ describe('seasonal themes', () => {
     }
   })
 
+
+  it('uses the saved effect for uploaded and built-in themes', async () => {
+    const customId = 'custom-12345678-1234-1234-1234-123456789abc'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: {
+        hidden: [], uploaded: [{ id: customId, name: 'My theme', accent: '#112233' }], colors: {},
+        disabledAnimations: ['winter-night'],
+        animationEffects: { [customId]: 'leaves', 'winter-night': 'sun', 'spring-forest': 'none' },
+      } }),
+    }))
+    try {
+      await refreshThemeCatalogue()
+      const themes = getThemeCatalogue().all
+      expect(themes.find(theme => theme.id === customId)?.effect).toBe('leaves')
+      expect(themes.find(theme => theme.id === 'winter-night')?.effect).toBe('sun')
+      expect(themes.find(theme => theme.id === 'spring-forest')?.effect).toBe('none')
+      expect(themes.find(theme => theme.id === 'summer-evening')?.effect).toBe('sun')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
 })

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { useI18n } from '@/lib/i18n'
 import { ignorePromise } from '@/lib/ignore-promise'
-import { getThemeCatalogue, refreshThemeCatalogue, subscribeThemeCatalogue, type AppTheme } from '@/lib/theme-palettes'
+import { getThemeCatalogue, refreshThemeCatalogue, subscribeThemeCatalogue, type AppTheme, type ThemeEffect } from '@/lib/theme-palettes'
 
 const queryKey = ['theme-catalogue']
 const endpoint = '/api/v1/admin/themes'
@@ -66,7 +66,7 @@ export function ThemeSettings() {
     onSuccess: refresh,
   })
   const changeAnimation = useMutation({
-    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/animation', { enabled }),
+    mutationFn: ({ id, effect }: { id: string; effect: ThemeEffect }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/animation', { effect }),
     onSuccess: refresh,
   })
   const busy = upload.isPending || changeAvailability.isPending || changeAccent.isPending || changeAnimation.isPending || list.isFetching
@@ -85,6 +85,28 @@ export function ThemeSettings() {
 
   return (
     <div className="max-w-2xl space-y-5">
+      <section className="space-y-3 rounded-xl border border-subtle bg-surface p-4">
+        <div>
+          <h2 className="font-semibold">{t('themes.animationsTitle')}</h2>
+          <p className="mt-1 text-sm text-muted">{t('themes.animationsHelp')}</p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {themes.map(theme => (
+            <label key={theme.id} className="flex items-center justify-between gap-3 rounded-lg border border-subtle px-3 py-2 text-sm">
+              <span>{theme.name}</span>
+              <select value={theme.effect ?? 'none'} disabled={busy || list.isError}
+                aria-label={t('themes.animationNamed', { name: theme.name })}
+                onChange={event => changeAnimation.mutate({ id: theme.id, effect: event.currentTarget.value as ThemeEffect })}
+                className="rounded-md border border-subtle bg-surface px-2 py-1 text-sm">
+                <option value="none">{t('themes.effectNone')}</option>
+                <option value="snow">{t('themes.effectSnow')}</option>
+                <option value="leaves">{t('themes.effectLeaves')}</option>
+                <option value="sun">{t('themes.effectSun')}</option>
+              </select>
+            </label>
+          ))}
+        </div>
+      </section>
       <form onSubmit={submit} className="space-y-3 rounded-xl border border-subtle bg-surface p-4">
         <h2 className="font-semibold">{t('themes.upload')}</h2>
         <p className="text-sm text-muted">{t('themes.uploadHelp')}</p>
@@ -119,14 +141,6 @@ export function ThemeSettings() {
               <ThemePreview theme={theme} />
               <span className="min-w-0 flex-1 break-words text-sm">{theme.name}</span>
               <ThemeColorEditor key={theme.id + theme.accent + theme.gridBg + theme.surface} theme={theme} disabled={busy || list.isError} onSave={(id, colors) => changeAccent.mutate({ id, colors })} />
-              {theme.animation && (
-                <label className="flex items-center gap-2 text-xs text-muted">
-                  <input type="checkbox" checked={theme.animationEnabled !== false} disabled={busy || list.isError}
-                    aria-label={t('themes.animationNamed', { name: theme.name })}
-                    onChange={event => changeAnimation.mutate({ id: theme.id, enabled: event.currentTarget.checked })} />
-                  {t('themes.animation')}
-                </label>
-              )}
               {theme.id === 'classic-dark' && <span className="text-xs text-muted">{t('themes.fallback')}</span>}
               {theme.id !== 'classic-dark' && (
                 <button type="button" disabled={busy || list.isError}

@@ -23,7 +23,7 @@ function renderTheme(theme: AppTheme) {
   const root = document.documentElement
   root.classList.add('dark')
   root.dataset.theme = activeTheme
-  root.toggleAttribute('data-animation-disabled', theme.animationEnabled === false)
+  root.dataset.themeEffect = theme.effect ?? 'none'
   root.toggleAttribute('data-custom-accent', !!theme.customAccent)
   root.style.setProperty('--shared-theme-accent', theme.accent)
   root.style.setProperty('--shared-theme-accent-hover', theme.accentHover)

@@ -53,6 +53,7 @@ type availableThemes struct {
 	Hidden             []string               `json:"hidden"`
 	Colors             map[string]themeColors `json:"colors"`
 	DisabledAnimations []string               `json:"disabledAnimations"`
+	AnimationEffects   map[string]string      `json:"animationEffects"`
 }
 
 func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
@@ -109,7 +110,26 @@ func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
 		themeServerError(w)
 		return
 	}
-	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled})
+	rows, err = h.db.Query(ctx, `SELECT theme_id, effect FROM sharedrive_theme_animation_effects`)
+	if err != nil {
+		themeServerError(w)
+		return
+	}
+	defer rows.Close()
+	effects := make(map[string]string)
+	for rows.Next() {
+		var id, effect string
+		if err := rows.Scan(&id, &effect); err != nil {
+			themeServerError(w)
+			return
+		}
+		effects[id] = effect
+	}
+	if rows.Err() != nil {
+		themeServerError(w)
+		return
+	}
+	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled, AnimationEffects: effects})
 }
 
 func customThemeID(value string) (uuid.UUID, bool) {
@@ -239,23 +259,27 @@ func (h *Handler) UpdateThemeAccent(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) UpdateThemeAnimation(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
-	if !animatedThemes[id] {
+	if customID, ok := customThemeID(id); ok {
+		var exists bool
+		if err := h.db.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM sharedrive_themes WHERE id = $1)`, customID).Scan(&exists); err != nil {
+			themeServerError(w)
+			return
+		} else if !exists {
+			http.NotFound(w, r)
+			return
+		}
+	} else if id != "classic-dark" && !removableBuiltInThemes[id] {
 		http.NotFound(w, r)
 		return
 	}
 	var req struct {
-		Enabled *bool `json:"enabled"`
+		Effect string `json:"effect"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Enabled == nil {
-		httputil.RespondError(w, http.StatusBadRequest, "Enter animation enabled state")
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Effect != "none" && req.Effect != "snow" && req.Effect != "leaves" && req.Effect != "sun") {
+		httputil.RespondError(w, http.StatusBadRequest, "Choose a valid animation")
 		return
 	}
-	var err error
-	if *req.Enabled {
-		_, err = h.db.Exec(r.Context(), `DELETE FROM disabled_theme_animations WHERE theme_id = $1`, id)
-	} else {
-		_, err = h.db.Exec(r.Context(), `INSERT INTO disabled_theme_animations (theme_id) VALUES ($1) ON CONFLICT DO NOTHING`, id)
-	}
+	_, err := h.db.Exec(r.Context(), `INSERT INTO sharedrive_theme_animation_effects (theme_id, effect) VALUES ($1, $2) ON CONFLICT (theme_id) DO UPDATE SET effect = EXCLUDED.effect`, id, req.Effect)
 	if err != nil {
 		themeServerError(w)
 		return
@@ -267,7 +291,7 @@ func (h *Handler) DeleteTheme(w http.ResponseWriter, r *http.Request) {
 	name := chi.URLParam(r, "id")
 	var err error
 	if id, ok := customThemeID(name); ok {
-		_, err = h.db.Exec(r.Context(), `WITH deleted AS (DELETE FROM sharedrive_themes WHERE id = $1 RETURNING id) DELETE FROM sharedrive_theme_accents WHERE theme_id = $2 AND EXISTS (SELECT 1 FROM deleted)`, id, name)
+		_, err = h.db.Exec(r.Context(), `WITH deleted AS (DELETE FROM sharedrive_themes WHERE id = $1 RETURNING id), removed_effect AS (DELETE FROM sharedrive_theme_animation_effects WHERE theme_id = $2 AND EXISTS (SELECT 1 FROM deleted)) DELETE FROM sharedrive_theme_accents WHERE theme_id = $2 AND EXISTS (SELECT 1 FROM deleted)`, id, name)
 	} else if removableBuiltInThemes[name] {
 		_, err = h.db.Exec(r.Context(), `INSERT INTO hidden_sharedrive_themes (id) VALUES ($1) ON CONFLICT DO NOTHING`, name)
 	} else {

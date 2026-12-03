@@ -1,3 +1,17 @@
+html[data-theme^="christmas-"]::before,
+html[data-theme^="winter-"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22480%22%20height%3D%22420%22%20viewBox%3D%220%200%20480%20420%22%3E%3Cdefs%3E%3Cg%20id%3D%22f%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0-9V9M-7.8-4.5L7.8%204.5M-7.8%204.5L7.8-4.5M-3-7l3%202%203-2M-3%207l3-2%203%202M-7-1l3%201-1%203M7%201L4%200l1-3M-7%201l3-1-1-3M7-1L4%200l1%203%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23f%22%20transform%3D%22translate%2855%2066%29%20scale%28.8%29%22%20opacity%3D%22.8%22%2F%3E%3Cuse%20href%3D%22%23f%22%20transform%3D%22translate%28280%20145%29%20scale%281.05%29%22%20opacity%3D%22.75%22%2F%3E%3Cuse%20href%3D%22%23f%22%20transform%3D%22translate%28410%20330%29%20scale%28.65%29%22%20opacity%3D%22.7%22%2F%3E%3Cuse%20href%3D%22%23f%22%20transform%3D%22translate%28160%20350%29%20scale%28.6%29%22%20opacity%3D%22.65%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 480px 420px;
+  animation: seasonal-snowflakes 24s linear infinite;
+}
+@keyframes seasonal-snowflakes {
+  to { background-position: 80px 420px; }
+}
 html[data-theme^="christmas-"]::after,
 html[data-theme^="winter-"]::after {
   content: "";
@@ -14,6 +28,46 @@ html[data-theme^="winter-"]::after {
   to { background-position: 70px 210px, -60px 250px, 100px 300px, -30px 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-theme^="christmas-"]::before,
+  html[data-theme^="winter-"]::before,
   html[data-theme^="christmas-"]::after,
   html[data-theme^="winter-"]::after { animation: none; display: none; }
+}
+
+/* Seasonal effects are decorative and never intercept interaction. */
+html[data-theme="autumn-forest"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22510%22%20height%3D%22460%22%20viewBox%3D%220%200%20510%20460%22%3E%3Cg%20fill%3D%22%23d88432%22%20stroke%3D%22%23f3bb6c%22%20stroke-width%3D%22.7%22%3E%3Cpath%20d%3D%22M0-10C6-8%209-3%207%203C6%207%202%209%200%2012C-2%209-6%207-7%203C-9-3-6-8%200-10ZM0-7V9%22%20transform%3D%22translate%2875%2070%29%20rotate%2835%29%22%2F%3E%3Cpath%20d%3D%22M0-10C6-8%209-3%207%203C6%207%202%209%200%2012C-2%209-6%207-7%203C-9-3-6-8%200-10Z%22%20transform%3D%22translate%28330%20160%29%20rotate%28-35%29%20scale%28.8%29%22%2F%3E%3Cpath%20d%3D%22M0-10C6-8%209-3%207%203C6%207%202%209%200%2012C-2%209-6%207-7%203C-9-3-6-8%200-10Z%22%20transform%3D%22translate%28190%20340%29%20rotate%2865%29%20scale%28.65%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 510px 460px;
+  opacity: .8;
+  animation: seasonal-leaves 25s linear infinite;
+}
+@keyframes seasonal-leaves {
+  to { background-position: 100px 460px; }
+}
+html[data-theme="spring-forest"]::before,
+html[data-theme="summer-evening"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 100% 0%, rgba(255, 222, 130, .16), transparent 48%),
+    repeating-conic-gradient(from 220deg at 100% 0%, transparent 0deg 7deg, rgba(255, 225, 160, .045) 9deg 12deg, transparent 14deg 22deg);
+  animation: seasonal-sunlight 9s ease-in-out infinite alternate;
+}
+@keyframes seasonal-sunlight {
+  from { opacity: .35; }
+  to { opacity: .85; }
+}
+html[data-animation-disabled]::before,
+html[data-animation-disabled]::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="autumn-forest"]::before,
+  html[data-theme="spring-forest"]::before,
+  html[data-theme="summer-evening"]::before { display: none; }
 }

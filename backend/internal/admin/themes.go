@@ -25,7 +25,7 @@ const maxThemeImageBytes = 8 << 20
 
 var themeAccent = regexp.MustCompile(`^#[a-fA-F0-9]{6}$`)
 var removableBuiltInThemes = map[string]bool{
-	"christmas-night": true, "christmas-forest": true, "winter-night": true, "winter-forest": true, "spring-forest": true,
+	"christmas-night": true, "christmas-forest": true, "winter-night": true, "winter-forest": true, "spring-forest": true, "summer-evening": true, "autumn-forest": true,
 	"nordic-blue-hour": true, "vesterhavet": true, "nordic-forest": true, "arctic-night": true,
 	"neon-80s": true, "cyberpunk-city": true, "vice-sunset": true, "dark-3d-glass": true,
 	"retro-supercar": true, "deep-space-3d": true,
@@ -43,10 +43,16 @@ type themeColors struct {
 	Panel      string `json:"panel"`
 }
 
+var animatedThemes = map[string]bool{
+	"christmas-night": true, "christmas-forest": true, "winter-night": true, "winter-forest": true,
+	"spring-forest": true, "summer-evening": true, "autumn-forest": true,
+}
+
 type availableThemes struct {
-	Uploaded []uploadedTheme        `json:"uploaded"`
-	Hidden   []string               `json:"hidden"`
-	Colors   map[string]themeColors `json:"colors"`
+	Uploaded           []uploadedTheme        `json:"uploaded"`
+	Hidden             []string               `json:"hidden"`
+	Colors             map[string]themeColors `json:"colors"`
+	DisabledAnimations []string               `json:"disabledAnimations"`
 }
 
 func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
@@ -92,7 +98,18 @@ func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
 		themeServerError(w)
 		return
 	}
-	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors})
+	rows.Close()
+	rows, err = h.db.Query(ctx, `SELECT theme_id FROM disabled_theme_animations ORDER BY theme_id`)
+	if err != nil {
+		themeServerError(w)
+		return
+	}
+	disabled, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		themeServerError(w)
+		return
+	}
+	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled})
 }
 
 func customThemeID(value string) (uuid.UUID, bool) {
@@ -214,6 +231,32 @@ func (h *Handler) UpdateThemeAccent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := h.db.Exec(r.Context(), `INSERT INTO sharedrive_theme_accents (theme_id, accent, background, panel) VALUES ($1, $2, $3, $4) ON CONFLICT (theme_id) DO UPDATE SET accent = EXCLUDED.accent, background = EXCLUDED.background, panel = EXCLUDED.panel`, id, strings.ToLower(req.Accent), strings.ToLower(req.Background), strings.ToLower(req.Panel)); err != nil {
+		themeServerError(w)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) UpdateThemeAnimation(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if !animatedThemes[id] {
+		http.NotFound(w, r)
+		return
+	}
+	var req struct {
+		Enabled *bool `json:"enabled"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Enabled == nil {
+		httputil.RespondError(w, http.StatusBadRequest, "Enter animation enabled state")
+		return
+	}
+	var err error
+	if *req.Enabled {
+		_, err = h.db.Exec(r.Context(), `DELETE FROM disabled_theme_animations WHERE theme_id = $1`, id)
+	} else {
+		_, err = h.db.Exec(r.Context(), `INSERT INTO disabled_theme_animations (theme_id) VALUES ($1) ON CONFLICT DO NOTHING`, id)
+	}
+	if err != nil {
 		themeServerError(w)
 		return
 	}

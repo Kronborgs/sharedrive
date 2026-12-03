@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { currentThemeSeason, getThemeCatalogue, readTheme, saveTheme, updateSeason } from './theme-palettes'
+import { currentThemeSeason, getThemeCatalogue, readTheme, refreshThemeCatalogue, saveTheme, updateSeason } from './theme-palettes'
 
 afterEach(() => { vi.useRealTimers(); localStorage.clear(); updateSeason() })
 
@@ -31,4 +31,21 @@ describe('seasonal themes', () => {
     expect(updateSeason().id).toBe('spring-forest')
     expect(getThemeCatalogue().available.some(theme => theme.id === 'winter-forest')).toBe(false)
   })
+
+  it('applies the administrator animation setting per theme', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { hidden: [], uploaded: [], colors: {}, disabledAnimations: ['winter-night'] } }),
+    }))
+    try {
+      await refreshThemeCatalogue()
+      const themes = getThemeCatalogue().all
+      expect(themes.find(theme => theme.id === 'winter-night')?.animationEnabled).toBe(false)
+      expect(themes.find(theme => theme.id === 'winter-forest')?.animationEnabled).toBe(true)
+      expect(themes.find(theme => theme.id === 'spring-forest')?.animationEnabled).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
 })

@@ -65,7 +65,11 @@ export function ThemeSettings() {
     mutationFn: ({ id, colors }: { id: string; colors: ThemeColors }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/accent', colors),
     onSuccess: refresh,
   })
-  const busy = upload.isPending || changeAvailability.isPending || changeAccent.isPending || list.isFetching
+  const changeAnimation = useMutation({
+    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/animation', { enabled }),
+    onSuccess: refresh,
+  })
+  const busy = upload.isPending || changeAvailability.isPending || changeAccent.isPending || changeAnimation.isPending || list.isFetching
   const themes = catalogue.all
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -101,8 +105,8 @@ export function ThemeSettings() {
         </button>
       </form>
       {list.isError && <p role="alert" className="text-sm text-red-400">{t('themes.unavailable')}</p>}
-      {(upload.error || changeAvailability.error || changeAccent.error) && (
-        <p role="alert" className="text-sm text-red-400">{(upload.error || changeAvailability.error || changeAccent.error)?.message}</p>
+      {(upload.error || changeAvailability.error || changeAccent.error || changeAnimation.error) && (
+        <p role="alert" className="text-sm text-red-400">{(upload.error || changeAvailability.error || changeAccent.error || changeAnimation.error)?.message}</p>
       )}
       <section className="space-y-2 rounded-xl border border-subtle bg-surface p-4">
         <h2 className="font-semibold">{t('themes.title')}</h2>
@@ -115,6 +119,14 @@ export function ThemeSettings() {
               <ThemePreview theme={theme} />
               <span className="min-w-0 flex-1 break-words text-sm">{theme.name}</span>
               <ThemeColorEditor key={theme.id + theme.accent + theme.gridBg + theme.surface} theme={theme} disabled={busy || list.isError} onSave={(id, colors) => changeAccent.mutate({ id, colors })} />
+              {theme.animation && (
+                <label className="flex items-center gap-2 text-xs text-muted">
+                  <input type="checkbox" checked={theme.animationEnabled !== false} disabled={busy || list.isError}
+                    aria-label={t('themes.animationNamed', { name: theme.name })}
+                    onChange={event => changeAnimation.mutate({ id: theme.id, enabled: event.currentTarget.checked })} />
+                  {t('themes.animation')}
+                </label>
+              )}
               {theme.id === 'classic-dark' && <span className="text-xs text-muted">{t('themes.fallback')}</span>}
               {theme.id !== 'classic-dark' && (
                 <button type="button" disabled={busy || list.isError}

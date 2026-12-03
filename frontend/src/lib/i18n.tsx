@@ -439,6 +439,8 @@ const translations = {
   'theme.label': { da: 'Tema', en: 'Theme' },
   'theme.classicDark': { da: 'Klassisk mørk', en: 'Classic dark' },
   'themes.title': { da: 'Temaer', en: 'Themes' },
+  'themes.animation': { da: 'Animation', en: 'Animation' },
+  'themes.animationNamed': { da: 'Animation for {name}', en: 'Animation for {name}' },
   'themes.upload': { da: 'Upload tema', en: 'Upload theme' },
   'themes.uploadHelp': { da: 'Baggrunden vises også på login. Brug JPEG, PNG eller WebP på højst 8 MiB, 6000 × 6000 pixels og 16 megapixels.', en: 'The background also appears on the login screen. Use JPEG, PNG or WebP up to 8 MiB, 6000 × 6000 pixels and 16 megapixels.' },
   'themes.name': { da: 'Temanavn', en: 'Theme name' },

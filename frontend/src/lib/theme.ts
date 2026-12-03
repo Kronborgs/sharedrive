@@ -23,6 +23,7 @@ function renderTheme(theme: AppTheme) {
   const root = document.documentElement
   root.classList.add('dark')
   root.dataset.theme = activeTheme
+  root.toggleAttribute('data-animation-disabled', theme.animationEnabled === false)
   root.toggleAttribute('data-custom-accent', !!theme.customAccent)
   root.style.setProperty('--shared-theme-accent', theme.accent)
   root.style.setProperty('--shared-theme-accent-hover', theme.accentHover)
@@ -49,7 +50,7 @@ export function initTheme() {
   renderTheme(readTheme())
   subscribeThemeCatalogue(() => renderTheme(readTheme()))
   window.addEventListener('focus', () => { renderTheme(updateSeason()); sync() })
-  window.setInterval(() => renderTheme(updateSeason()), 60_000)
+  window.setInterval(() => { renderTheme(updateSeason()); sync() }, 60_000)
   window.addEventListener('storage', event => {
     if (event.key === themeStorageKey || event.key === null) renderTheme(readTheme())
   })

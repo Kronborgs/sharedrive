@@ -1,7 +1,7 @@
 import './seasonal-snow.css'
 
 export type ThemeId =
-  | 'christmas-night' | 'christmas-forest' | 'winter-night' | 'winter-forest' | 'spring-forest'
+  | 'christmas-night' | 'christmas-forest' | 'winter-night' | 'winter-forest' | 'spring-forest' | 'summer-evening' | 'autumn-forest'
   | 'nordic-blue-hour'
   | 'vesterhavet'
   | 'nordic-forest'
@@ -23,6 +23,8 @@ export interface AppTheme {
   swatch: string;
   accent: string;
   customAccent?: boolean;
+  animation?: boolean;
+  animationEnabled?: boolean;
   accentHover: string;
   accentText: string;
   accentSoft: string;
@@ -41,8 +43,10 @@ export const THEMES: AppTheme[] = [
     ['winter-night', 'Vinternat', 'Vinterlandskab og sne', '/themes/winter-snowfall.jpg', '#77b9d1'],
     ['winter-forest', 'Vinterskov', 'Sne og vinterstemning', '/themes/winter-snowfall.jpg', '#83b7b0'],
     ['spring-forest', 'Forårsskov', 'Forår og blomster', '/themes/spring-blossom.jpg', '#58a878'],
+    ['summer-evening', 'Sommeraften', 'Sommer og solskin', '/themes/summer-evening.jpg', '#dca44b'],
+    ['autumn-forest', 'Efterårsskov', 'Gyldne blade', '/themes/autumn-forest.jpg', '#d67d32'],
   ] as const).map(([id, name, subtitle, wallpaper, accent]) => ({
-    id, name, subtitle, wallpaper, swatch: accent, accent, accentHover: accent,
+    id, name, subtitle, wallpaper, swatch: accent, accent, accentHover: accent, animation: true, animationEnabled: true,
     accentText: '#ffffff', accentSoft: `${accent}3d`, surface: 'rgba(10, 17, 25, 0.76)',
     gridBg: 'rgba(7, 14, 22, 0.80)', loginCard: 'rgba(10, 17, 25, 0.32)',
     border: 'rgba(230, 245, 255, 0.16)',
@@ -301,7 +305,9 @@ export async function refreshThemeCatalogue() {
   })
   if (version !== refreshVersion) return catalogue
   const colors: Record<string, { accent: string; background: string; panel: string }> = data.colors ?? {}
-  const all = [...THEMES, ...uploaded].map(theme => {
+  const disabledAnimations = new Set<string>(Array.isArray(data.disabledAnimations) ? data.disabledAnimations : [])
+  const all = [...THEMES, ...uploaded].map(original => {
+    const theme = original.animation ? { ...original, animationEnabled: !disabledAnimations.has(original.id) } : original
     const color = colors[theme.id]
     if (!color || ![color.accent, color.background, color.panel].every(value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value))) return theme
     return { ...theme, swatch: color.accent, accent: color.accent, accentHover: color.accent, accentSoft: color.accent + '3d', gridBg: color.background, surface: color.panel, customAccent: true }

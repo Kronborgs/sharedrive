@@ -2,12 +2,15 @@ package admin
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/go-chi/chi/v5"
 )
 
 func TestValidateThemeImageRejectsActiveOrTruncatedUploads(t *testing.T) {
@@ -43,6 +46,27 @@ func TestUpdateThemeColorsRejectsInvalidColors(t *testing.T) {
 		h.UpdateThemeAccent(recorder, request)
 		if recorder.Code != http.StatusBadRequest {
 			t.Errorf("invalid colors %s: got %d, want 400", body, recorder.Code)
+		}
+	}
+}
+func TestUpdateThemeAnimationRejectsInvalidRequests(t *testing.T) {
+	h := &Handler{}
+	for _, tc := range []struct {
+		id, body string
+		status   int
+	}{
+		{"winter-night", `{}`, http.StatusBadRequest},
+		{"winter-night", `{"enabled":"yes"}`, http.StatusBadRequest},
+		{"unknown", `{"enabled":true}`, http.StatusNotFound},
+	} {
+		request := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(tc.body))
+		route := chi.NewRouteContext()
+		route.URLParams.Add("id", tc.id)
+		request = request.WithContext(context.WithValue(request.Context(), chi.RouteCtxKey, route))
+		recorder := httptest.NewRecorder()
+		h.UpdateThemeAnimation(recorder, request)
+		if recorder.Code != tc.status {
+			t.Errorf("%s %s: got %d, want %d", tc.id, tc.body, recorder.Code, tc.status)
 		}
 	}
 }

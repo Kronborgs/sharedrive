@@ -10,6 +10,7 @@ function applyThemeToDocument(theme: AppTheme) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.dataset.theme = theme.id;
+  root.toggleAttribute('data-animation-disabled', theme.animationEnabled === false);
   root.dataset.hasWallpaper = theme.wallpaper ? 'true' : 'false';
   root.style.setProperty('--theme-accent', theme.accent);
   root.style.setProperty('--theme-accent-hover', theme.accentHover);
@@ -42,7 +43,7 @@ function refreshThemes() {
   void refreshThemeCatalogue().catch(() => {});
 }
 window.addEventListener('focus', () => { updateSeason(); syncTheme(); refreshThemes(); });
-window.setInterval(() => { updateSeason(); syncTheme(); }, 60_000);
+window.setInterval(() => { updateSeason(); syncTheme(); refreshThemes(); }, 60_000);
 refreshThemes();
 
 export function useTheme() {

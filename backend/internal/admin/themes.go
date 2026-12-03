@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"image"
@@ -110,26 +111,29 @@ func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
 		themeServerError(w)
 		return
 	}
-	rows, err = h.db.Query(ctx, `SELECT theme_id, effect FROM sharedrive_theme_animation_effects`)
+	effects, err := h.listThemeAnimationEffects(ctx)
 	if err != nil {
 		themeServerError(w)
 		return
+	}
+	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled, AnimationEffects: effects})
+}
+
+func (h *Handler) listThemeAnimationEffects(ctx context.Context) (map[string]string, error) {
+	rows, err := h.db.Query(ctx, `SELECT theme_id, effect FROM sharedrive_theme_animation_effects`)
+	if err != nil {
+		return nil, err
 	}
 	defer rows.Close()
 	effects := make(map[string]string)
 	for rows.Next() {
 		var id, effect string
 		if err := rows.Scan(&id, &effect); err != nil {
-			themeServerError(w)
-			return
+			return nil, err
 		}
 		effects[id] = effect
 	}
-	if rows.Err() != nil {
-		themeServerError(w)
-		return
-	}
-	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled, AnimationEffects: effects})
+	return effects, rows.Err()
 }
 
 func customThemeID(value string) (uuid.UUID, bool) {

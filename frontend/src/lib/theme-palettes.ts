@@ -39,6 +39,20 @@ export interface AppTheme {
   appOverlay: string;
 }
 
+function defaultThemeEffect(id: ThemeId): ThemeEffect {
+  if (id.startsWith('christmas-') || id.startsWith('winter-')) return 'snow'
+  if (id === 'autumn-forest') return 'leaves'
+  if (id === 'spring-forest' || id === 'summer-evening') return 'sun'
+  return 'none'
+}
+
+function selectedThemeEffect(id: ThemeId, effects: Record<string, ThemeEffect>, disabled: Set<string>): ThemeEffect {
+  const selected = effects[id]
+  if (selected === 'snow' || selected === 'leaves' || selected === 'sun' || selected === 'none') return selected
+  if (disabled.has(id)) return 'none'
+  return defaultThemeEffect(id)
+}
+
 export const THEMES: AppTheme[] = [
   ...([
     ['christmas-night', 'Julenat', 'Julehygge og sne', '/themes/christmas-cozy.jpg', '#c64449'],
@@ -50,7 +64,7 @@ export const THEMES: AppTheme[] = [
     ['autumn-forest', 'Efterårsskov', 'Gyldne blade', '/themes/autumn-forest.jpg', '#d67d32'],
   ] as const).map(([id, name, subtitle, wallpaper, accent]) => ({
     id, name, subtitle, wallpaper, swatch: accent, accent, accentHover: accent, animation: true, animationEnabled: true,
-    effect: (id.startsWith('christmas-') || id.startsWith('winter-') ? 'snow' : id === 'autumn-forest' ? 'leaves' : 'sun') as ThemeEffect,
+    effect: defaultThemeEffect(id),
     accentText: '#ffffff', accentSoft: `${accent}3d`, surface: 'rgba(10, 17, 25, 0.76)',
     gridBg: 'rgba(7, 14, 22, 0.80)', loginCard: 'rgba(10, 17, 25, 0.32)',
     border: 'rgba(230, 245, 255, 0.16)',
@@ -312,12 +326,7 @@ export async function refreshThemeCatalogue() {
   const disabledAnimations = new Set<string>(Array.isArray(data.disabledAnimations) ? data.disabledAnimations : [])
   const effects: Record<string, ThemeEffect> = data.animationEffects ?? {}
   const all = [...THEMES, ...uploaded].map(original => {
-    const fallback: ThemeEffect = original.id.startsWith('christmas-') || original.id.startsWith('winter-') ? 'snow'
-      : original.id === 'autumn-forest' ? 'leaves'
-      : original.id === 'spring-forest' || original.id === 'summer-evening' ? 'sun' : 'none'
-    const selected = effects[original.id]
-    const effect = selected === 'snow' || selected === 'leaves' || selected === 'sun' || selected === 'none'
-      ? selected : disabledAnimations.has(original.id) ? 'none' : fallback
+    const effect = selectedThemeEffect(original.id, effects, disabledAnimations)
     const theme = { ...original, effect, animationEnabled: effect !== 'none' }
     const color = colors[theme.id]
     if (!color || ![color.accent, color.background, color.panel].every(value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value))) return theme

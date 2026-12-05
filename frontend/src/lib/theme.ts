@@ -1,4 +1,4 @@
-import { getTheme, readTheme, updateSeason, refreshThemeCatalogue, saveTheme, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from './theme-palettes'
+import { activeThemeEffect, getTheme, readTheme, updateSeason, refreshThemeCatalogue, saveTheme, subscribeThemeCatalogue, themeStorageKey, type AppTheme, type ThemeId } from './theme-palettes'
 
 export type Theme = Exclude<ThemeId, 'classic-dark'> | 'dark'
 
@@ -23,7 +23,7 @@ function renderTheme(theme: AppTheme) {
   const root = document.documentElement
   root.classList.add('dark')
   root.dataset.theme = activeTheme
-  root.dataset.themeEffect = theme.effect ?? 'none'
+  root.dataset.themeEffect = activeThemeEffect(theme)
   root.toggleAttribute('data-custom-accent', !!theme.customAccent)
   root.style.setProperty('--shared-theme-accent', theme.accent)
   root.style.setProperty('--shared-theme-accent-hover', theme.accentHover)

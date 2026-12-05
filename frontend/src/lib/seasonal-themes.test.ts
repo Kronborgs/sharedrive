@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { currentThemeSeason, getThemeCatalogue, readTheme, refreshThemeCatalogue, saveTheme, updateSeason } from './theme-palettes'
+import { activeThemeEffect, currentThemeSeason, getTheme, getThemeCatalogue, readTheme, refreshThemeCatalogue, saveTheme, updateSeason } from './theme-palettes'
 
 afterEach(() => { vi.useRealTimers(); localStorage.clear(); updateSeason() })
 
@@ -41,7 +41,7 @@ describe('seasonal themes', () => {
       await refreshThemeCatalogue()
       const themes = getThemeCatalogue().all
       expect(themes.find(theme => theme.id === 'winter-night')?.animationEnabled).toBe(false)
-      expect(themes.find(theme => theme.id === 'winter-forest')?.animationEnabled).toBe(true)
+      expect(themes.find(theme => theme.id === 'summer-evening')?.animationEnabled).toBe(true)
       expect(themes.find(theme => theme.id === 'spring-forest')?.animationEnabled).toBe(true)
     } finally {
       vi.unstubAllGlobals()
@@ -69,6 +69,28 @@ describe('seasonal themes', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+
+  it('uses inclusive annual dates, including across New Year', () => {
+    const theme = { ...getThemeCatalogue().all[0], effect: 'snow' as const, effectStart: '12-01', effectEnd: '02-28' }
+    expect(activeThemeEffect(theme, new Date(2026, 10, 30))).toBe('none')
+    expect(activeThemeEffect(theme, new Date(2026, 11, 1))).toBe('snow')
+    expect(activeThemeEffect(theme, new Date(2027, 1, 28))).toBe('snow')
+    expect(activeThemeEffect(theme, new Date(2027, 2, 1))).toBe('none')
+    expect(activeThemeEffect({ ...theme, effectStart: '', effectEnd: '' }, new Date(2027, 5, 1))).toBe('snow')
+  })
+
+  it('maps legacy duplicate selections to the remaining theme', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 15))
+    updateSeason()
+    expect(getTheme('christmas-forest')?.id).toBe('christmas-night')
+    expect(getThemeCatalogue().all.filter(theme => theme.wallpaper === '/themes/christmas-cozy.jpg')).toHaveLength(1)
+    vi.setSystemTime(new Date(2027, 0, 15))
+    updateSeason()
+    expect(getTheme('winter-forest')?.id).toBe('winter-night')
+    expect(getThemeCatalogue().all.filter(theme => theme.wallpaper === '/themes/winter-snowfall.jpg')).toHaveLength(1)
   })
 
 })

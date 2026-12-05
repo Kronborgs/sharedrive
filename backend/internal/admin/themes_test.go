@@ -70,3 +70,16 @@ func TestUpdateThemeAnimationRejectsInvalidRequests(t *testing.T) {
 		}
 	}
 }
+
+func TestValidThemeDay(t *testing.T) {
+	for _, tc := range []struct {
+		day string
+		valid bool
+	}{
+		{"02-29", true}, {"12-31", true}, {"02-30", false}, {"13-01", false}, {"1-01", false}, {"", false},
+	} {
+		if got := validThemeDay(tc.day); got != tc.valid {
+			t.Errorf("validThemeDay(%q) = %v, want %v", tc.day, got, tc.valid)
+		}
+	}
+}

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -55,6 +56,7 @@ type availableThemes struct {
 	Colors             map[string]themeColors `json:"colors"`
 	DisabledAnimations []string               `json:"disabledAnimations"`
 	AnimationEffects   map[string]string      `json:"animationEffects"`
+	AnimationPeriods   map[string]themeAnimationPeriod `json:"animationPeriods"`
 }
 
 func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
@@ -111,29 +113,37 @@ func (h *Handler) ListThemes(w http.ResponseWriter, r *http.Request) {
 		themeServerError(w)
 		return
 	}
-	effects, err := h.listThemeAnimationEffects(ctx)
+	effects, periods, err := h.listThemeAnimationEffects(ctx)
 	if err != nil {
 		themeServerError(w)
 		return
 	}
-	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled, AnimationEffects: effects})
+	httputil.Respond(w, http.StatusOK, availableThemes{Uploaded: list, Hidden: hidden, Colors: colors, DisabledAnimations: disabled, AnimationEffects: effects, AnimationPeriods: periods})
 }
 
-func (h *Handler) listThemeAnimationEffects(ctx context.Context) (map[string]string, error) {
-	rows, err := h.db.Query(ctx, `SELECT theme_id, effect FROM sharedrive_theme_animation_effects`)
+type themeAnimationPeriod struct {
+	Start string `json:"start"`
+	End   string `json:"end"`
+}
+
+func (h *Handler) listThemeAnimationEffects(ctx context.Context) (map[string]string, map[string]themeAnimationPeriod, error) {
+	rows, err := h.db.Query(ctx, `SELECT theme_id, effect, COALESCE(start_day, ''), COALESCE(end_day, '') FROM sharedrive_theme_animation_effects`)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer rows.Close()
 	effects := make(map[string]string)
+	periods := make(map[string]themeAnimationPeriod)
 	for rows.Next() {
 		var id, effect string
-		if err := rows.Scan(&id, &effect); err != nil {
-			return nil, err
+		var period themeAnimationPeriod
+		if err := rows.Scan(&id, &effect, &period.Start, &period.End); err != nil {
+			return nil, nil, err
 		}
 		effects[id] = effect
+		periods[id] = period
 	}
-	return effects, rows.Err()
+	return effects, periods, rows.Err()
 }
 
 func customThemeID(value string) (uuid.UUID, bool) {
@@ -278,17 +288,31 @@ func (h *Handler) UpdateThemeAnimation(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Effect string `json:"effect"`
+		Start string `json:"start"`
+		End string `json:"end"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.Effect != "none" && req.Effect != "snow" && req.Effect != "leaves" && req.Effect != "sun") {
 		httputil.RespondError(w, http.StatusBadRequest, "Choose a valid animation")
 		return
 	}
-	_, err := h.db.Exec(r.Context(), `INSERT INTO sharedrive_theme_animation_effects (theme_id, effect) VALUES ($1, $2) ON CONFLICT (theme_id) DO UPDATE SET effect = EXCLUDED.effect`, id, req.Effect)
+	if (req.Start == "") != (req.End == "") || (req.Start != "" && (!validThemeDay(req.Start) || !validThemeDay(req.End))) {
+		httputil.RespondError(w, http.StatusBadRequest, "Enter valid start and end dates")
+		return
+	}
+	_, err := h.db.Exec(r.Context(), `INSERT INTO sharedrive_theme_animation_effects (theme_id, effect, start_day, end_day) VALUES ($1, $2, NULLIF($3, ''), NULLIF($4, '')) ON CONFLICT (theme_id) DO UPDATE SET effect = EXCLUDED.effect, start_day = EXCLUDED.start_day, end_day = EXCLUDED.end_day`, id, req.Effect, req.Start, req.End)
 	if err != nil {
 		themeServerError(w)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func validThemeDay(day string) bool {
+	if len(day) != 5 {
+		return false
+	}
+	_, err := time.Parse("2006-01-02", "2000-"+day)
+	return err == nil
 }
 
 func (h *Handler) DeleteTheme(w http.ResponseWriter, r *http.Request) {

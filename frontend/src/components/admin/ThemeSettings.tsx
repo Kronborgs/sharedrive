@@ -44,6 +44,34 @@ function ThemeColorEditor({ theme, disabled, onSave }: Readonly<{ theme: AppThem
     </div>
   )
 }
+function AnimationEditor({ theme, disabled, onSave }: Readonly<{ theme: AppTheme; disabled: boolean; onSave: (id: string, effect: ThemeEffect, start: string, end: string) => void }>) {
+  const { t } = useI18n()
+  const [effect, setEffect] = useState<ThemeEffect>(theme.effect ?? 'none')
+  const [start, setStart] = useState(theme.effectStart ?? '')
+  const [end, setEnd] = useState(theme.effectEnd ?? '')
+  return (
+    <form className="space-y-2 rounded-lg border border-subtle p-3 text-sm" onSubmit={event => { event.preventDefault(); onSave(theme.id, effect, start, end) }}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-medium">{theme.name}</span>
+        <select value={effect} disabled={disabled} aria-label={t('themes.animationNamed', { name: theme.name })}
+          onChange={event => setEffect(event.currentTarget.value as ThemeEffect)} className="rounded-md border border-subtle bg-surface px-2 py-1 text-sm">
+          <option value="none">{t('themes.effectNone')}</option>
+          <option value="snow">{t('themes.effectSnow')}</option>
+          <option value="leaves">{t('themes.effectLeaves')}</option>
+          <option value="sun">{t('themes.effectSun')}</option>
+        </select>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="space-y-1 text-xs"><span className="block">{t('themes.effectStart')}</span>
+          <input type="text" placeholder="MM-DD" pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])" maxLength={5} value={start} required={!!end} disabled={disabled} onChange={event => setStart(event.currentTarget.value)} className="w-20 rounded-md border border-subtle bg-surface px-2 py-1" /></label>
+        <label className="space-y-1 text-xs"><span className="block">{t('themes.effectEnd')}</span>
+          <input type="text" placeholder="MM-DD" pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])" maxLength={5} value={end} required={!!start} disabled={disabled} onChange={event => setEnd(event.currentTarget.value)} className="w-20 rounded-md border border-subtle bg-surface px-2 py-1" /></label>
+        <button type="submit" disabled={disabled} className="rounded-md border border-subtle px-2 py-1 text-xs disabled:opacity-50">{t('themes.saveAnimation')}</button>
+      </div>
+    </form>
+  )
+}
+
 export function ThemeSettings() {
   const { t } = useI18n()
   const qc = useQueryClient()
@@ -66,7 +94,7 @@ export function ThemeSettings() {
     onSuccess: refresh,
   })
   const changeAnimation = useMutation({
-    mutationFn: ({ id, effect }: { id: string; effect: ThemeEffect }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/animation', { effect }),
+    mutationFn: ({ id, effect, start, end }: { id: string; effect: ThemeEffect; start: string; end: string }) => api.put(endpoint + '/' + encodeURIComponent(id) + '/animation', { effect, start, end }),
     onSuccess: refresh,
   })
   const busy = upload.isPending || changeAvailability.isPending || changeAccent.isPending || changeAnimation.isPending || list.isFetching
@@ -92,18 +120,8 @@ export function ThemeSettings() {
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           {themes.map(theme => (
-            <label key={theme.id} className="flex items-center justify-between gap-3 rounded-lg border border-subtle px-3 py-2 text-sm">
-              <span>{theme.name}</span>
-              <select value={theme.effect ?? 'none'} disabled={busy || list.isError}
-                aria-label={t('themes.animationNamed', { name: theme.name })}
-                onChange={event => changeAnimation.mutate({ id: theme.id, effect: event.currentTarget.value as ThemeEffect })}
-                className="rounded-md border border-subtle bg-surface px-2 py-1 text-sm">
-                <option value="none">{t('themes.effectNone')}</option>
-                <option value="snow">{t('themes.effectSnow')}</option>
-                <option value="leaves">{t('themes.effectLeaves')}</option>
-                <option value="sun">{t('themes.effectSun')}</option>
-              </select>
-            </label>
+            <AnimationEditor key={`${theme.id}-${theme.effect}-${theme.effectStart}-${theme.effectEnd}`} theme={theme} disabled={busy || list.isError}
+              onSave={(id, effect, start, end) => changeAnimation.mutate({ id, effect, start, end })} />
           ))}
         </div>
       </section>

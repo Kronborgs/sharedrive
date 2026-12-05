@@ -28,6 +28,8 @@ export interface AppTheme {
   animation?: boolean;
   animationEnabled?: boolean;
   effect?: ThemeEffect;
+  effectStart?: string;
+  effectEnd?: string;
   accentHover: string;
   accentText: string;
   accentSoft: string;
@@ -37,6 +39,15 @@ export interface AppTheme {
   border: string;
   loginOverlay: string;
   appOverlay: string;
+}
+
+export function activeThemeEffect(theme: AppTheme, date = new Date()): ThemeEffect {
+  const start = theme.effectStart
+  const end = theme.effectEnd
+  if (!start || !end) return theme.effect ?? 'none'
+  const day = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  const active = start <= end ? day >= start && day <= end : day >= start || day <= end
+  return active ? theme.effect ?? 'none' : 'none'
 }
 
 function defaultThemeEffect(id: ThemeId): ThemeEffect {
@@ -56,9 +67,7 @@ function selectedThemeEffect(id: ThemeId, effects: Record<string, ThemeEffect>, 
 export const THEMES: AppTheme[] = [
   ...([
     ['christmas-night', 'Julenat', 'Julehygge og sne', '/themes/christmas-cozy.jpg', '#c64449'],
-    ['christmas-forest', 'Juleskov', 'Julestemning og sne', '/themes/christmas-cozy.jpg', '#b63e46'],
     ['winter-night', 'Vinternat', 'Vinterlandskab og sne', '/themes/winter-snowfall.jpg', '#77b9d1'],
-    ['winter-forest', 'Vinterskov', 'Sne og vinterstemning', '/themes/winter-snowfall.jpg', '#83b7b0'],
     ['spring-forest', 'Forårsskov', 'Forår og blomster', '/themes/spring-blossom.jpg', '#58a878'],
     ['summer-evening', 'Sommeraften', 'Sommer og solskin', '/themes/summer-evening.jpg', '#dca44b'],
     ['autumn-forest', 'Efterårsskov', 'Gyldne blade', '/themes/autumn-forest.jpg', '#d67d32'],
@@ -325,9 +334,10 @@ export async function refreshThemeCatalogue() {
   const colors: Record<string, { accent: string; background: string; panel: string }> = data.colors ?? {}
   const disabledAnimations = new Set<string>(Array.isArray(data.disabledAnimations) ? data.disabledAnimations : [])
   const effects: Record<string, ThemeEffect> = data.animationEffects ?? {}
+  const periods: Record<string, { start: string; end: string }> = data.animationPeriods ?? {}
   const all = [...THEMES, ...uploaded].map(original => {
     const effect = selectedThemeEffect(original.id, effects, disabledAnimations)
-    const theme = { ...original, effect, animationEnabled: effect !== 'none' }
+    const theme = { ...original, effect, animationEnabled: effect !== 'none', effectStart: periods[original.id]?.start ?? '', effectEnd: periods[original.id]?.end ?? '' }
     const color = colors[theme.id]
     if (!color || ![color.accent, color.background, color.panel].every(value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value))) return theme
     return { ...theme, swatch: color.accent, accent: color.accent, accentHover: color.accent, accentSoft: color.accent + '3d', gridBg: color.background, surface: color.panel, customAccent: true }
@@ -339,7 +349,8 @@ export async function refreshThemeCatalogue() {
 
 
 export function getTheme(id: string | null): AppTheme | undefined {
-  return catalogue.available.find(theme => theme.id === (id === 'dark' ? 'classic-dark' : id))
+  const aliases: Record<string, string> = { dark: 'classic-dark', 'christmas-forest': 'christmas-night', 'winter-forest': 'winter-night' }
+  return catalogue.available.find(theme => theme.id === (id ? aliases[id] ?? id : id))
 }
 
 export function readTheme(): AppTheme {

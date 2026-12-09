@@ -2,7 +2,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 1: Build frontend
 # ─────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM node:24.22.3-alpine AS suite-ui-builder
+FROM --platform=$BUILDPLATFORM node:24.23.0-alpine AS suite-ui-builder
 WORKDIR /frontend/suite
 COPY frontend/suite/package.json frontend/suite/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -10,12 +10,12 @@ COPY frontend/suite/ ./
 COPY frontend/src/lib/file-types.ts frontend/src/lib/share-mail-draft.ts frontend/src/lib/theme-palettes.ts frontend/src/lib/seasonal-snow.css frontend/src/lib/offline-mail-storage.ts /frontend/src/lib/
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM node:24.22.3-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:24.23.0-alpine AS frontend-builder
 ARG VERSION=dev
 
 WORKDIR /fe
 COPY frontend/package*.json ./
-RUN npm install --prefer-offline
+RUN npm ci --prefer-offline
 COPY frontend/ .
 COPY --from=suite-ui-builder /frontend/suite/dist ./public/mail/suite-ui
 RUN APP_VERSION=${VERSION} npm run build
@@ -23,7 +23,7 @@ RUN APP_VERSION=${VERSION} npm run build
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 2: Build backend (embeds frontend dist)
 # ─────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS backend-builder
 ARG VERSION=dev
 ARG BUILD_DATE=unknown
 ARG TARGETOS
@@ -48,7 +48,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 3: Final runtime — Gotenberg image includes LibreOffice for Office → PDF
 # ─────────────────────────────────────────────────────────────────────────────
-FROM node:22.22.0-bookworm-slim AS mailcow-runtime
+FROM node:22.23.5-bookworm-slim AS mailcow-runtime
 WORKDIR /opt/sharedrive-mailcow
 COPY services/mailcow/package.json services/mailcow/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -56,7 +56,7 @@ COPY services/mailcow/src ./src
 COPY services/mailcow/suite/src ./suite/src
 RUN npm run build:suite && npm prune --omit=dev --ignore-scripts
 
-FROM gotenberg/gotenberg:8.40.0
+FROM gotenberg/gotenberg:9.13.0
 
 USER root
 

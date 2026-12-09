@@ -27,6 +27,7 @@ chown -R "${PUID}:${PGID}" /data 2>/dev/null || true
 # Start Gotenberg (LibreOffice PDF converter) in the background.
 # It listens on localhost:3000 and is only reachable within this container.
 /usr/bin/gotenberg \
+  --api-bind-ip=127.0.0.1 \
   --api-timeout=60s \
   --libreoffice-restart-after=10 \
   --log-level=warn &

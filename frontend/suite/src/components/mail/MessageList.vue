@@ -174,7 +174,7 @@ function formatSmartDate(iso: string): string {
         <button
           type="button"
           class="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition"
-          :title="allSelected ? 'Fravælg alle' : 'Markér alle i listen (Ctrl+A)'"
+          :title="allSelected ? 'Fravælg alle' : 'Markér alle i listen (Alt+A)'"
           @click="toggleSelectAll"
         >
           <CheckSquare v-if="allSelected" class="w-4 h-4 text-blue-400" />

@@ -74,7 +74,7 @@ function renderEventContent(arg: EventContentArg) {
   root.style.backgroundColor = calColor;
   root.style.borderLeft = '3px solid rgba(255, 255, 255, 0.5)';
   root.style.boxShadow = 'inset 0 0 0 1px rgba(255, 255, 255, 0.18)';
-  root.title = `${arg.event.title} — Kalender: ${calendarName}${isInClipboard ? ' (I UDKLIPSHOLDER)' : ''}${hasGuests ? ' (Har mødedeltagere - Ctrl+C spærret)' : ''}`;
+  root.title = `${arg.event.title} — Kalender: ${calendarName}${isInClipboard ? ' (I UDKLIPSHOLDER)' : ''}${hasGuests ? ' (Har mødedeltagere - Alt+C spærret)' : ''}`;
 
   const left = document.createElement('div');
   left.className = 'flex items-center gap-1 min-w-0 truncate text-white';
@@ -543,7 +543,7 @@ defineExpose({
     <div v-if="!store.isPublicShareMode && !isMobile" class="flex mb-2 items-center justify-between text-xs px-1 text-slate-400">
       <div class="flex items-center gap-3 flex-wrap">
         <span>
-          Aktiv mål-dato (<kbd class="px-1 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">Ctrl+V</kbd>):
+          Aktiv mål-dato (<kbd class="px-1 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">Alt+V</kbd>):
           <strong class="text-blue-400 font-semibold ml-1">{{ store.selectedDateStr.slice(0, 10) }}</strong>
         </span>
         <span
@@ -551,7 +551,7 @@ defineExpose({
           class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-300 font-medium text-[11px]"
         >
           <Check class="w-3 h-3" />
-          {{ store.selectedEventIds.length }} begivenhed(er) valgt — tryk Ctrl+C for at kopiere
+          {{ store.selectedEventIds.length }} begivenhed(er) valgt — tryk Alt+C for at kopiere
         </span>
         <span
           v-if="store.clipboard.events.length > 0"

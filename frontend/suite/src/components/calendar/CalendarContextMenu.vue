@@ -106,7 +106,7 @@ async function handleUndo() {
             <Lock class="w-3 h-3" /> {{ targetEvent?.seriesOccurrence ? 'Forekomst i mødeserie' : 'Skrivebeskyttet kalender' }}
           </div>
           <div v-if="hasMeetingGuests" class="flex items-center gap-1 text-[10px] text-purple-300 mt-0.5">
-            <ShieldAlert class="w-3 h-3" /> Mødesikkerhed: Har deltagere (Ctrl+C låst)
+            <ShieldAlert class="w-3 h-3" /> Mødesikkerhed: Har deltagere (Alt+C låst)
           </div>
         </div>
 
@@ -134,7 +134,7 @@ async function handleUndo() {
               <Copy class="w-3.5 h-3.5 text-emerald-400" />
               Kopiér begivenhed
             </span>
-            <kbd class="text-[10px] text-slate-400">Ctrl+C</kbd>
+            <kbd class="text-[10px] text-slate-400">Alt+C</kbd>
           </button>
 
           <button
@@ -147,7 +147,7 @@ async function handleUndo() {
               <Scissors class="w-3.5 h-3.5 text-amber-400" />
               Klip begivenhed
             </span>
-            <kbd class="text-[10px] text-slate-400">Ctrl+X</kbd>
+            <kbd class="text-[10px] text-slate-400">Alt+X</kbd>
           </button>
         </template>
 
@@ -174,11 +174,11 @@ async function handleUndo() {
               <Copy class="w-3.5 h-3.5 text-emerald-400" />
               Kopiér begivenhed
             </span>
-            <kbd class="text-[10px] text-slate-400">Ctrl+C</kbd>
+            <kbd class="text-[10px] text-slate-400">Alt+C</kbd>
           </button>
         </template>
 
-        <!-- Indsæt (Ctrl+V) -->
+        <!-- Indsæt (Alt+V) -->
         <button
           type="button"
           :disabled="store.clipboard.events.length === 0"
@@ -189,12 +189,12 @@ async function handleUndo() {
             <ClipboardPaste class="w-3.5 h-3.5 text-sky-400" />
             Indsæt på {{ store.contextMenu.dateStr?.slice(0, 10) || store.selectedDateStr }}
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+V</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+V</kbd>
         </button>
 
         <div class="my-1 border-t border-slate-800"></div>
 
-        <!-- Fortryd (Ctrl+Z) -->
+        <!-- Fortryd (Alt+Z) -->
         <button
           type="button"
           :disabled="store.undoStack.length === 0"
@@ -205,7 +205,7 @@ async function handleUndo() {
             <Undo2 class="w-3.5 h-3.5 text-slate-300" />
             Fortryd seneste
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+Z</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+Z</kbd>
         </button>
 
         <!-- Slet -->

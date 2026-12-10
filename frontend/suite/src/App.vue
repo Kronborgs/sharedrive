@@ -154,29 +154,29 @@ function handleGlobalKeyDown(e: KeyboardEvent) {
     return;
   }
 
-  const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+  const isAltShortcut = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
   const key = e.key.toLowerCase();
 
   if (suiteStore.activeModule === 'mail') {
-    if (isCtrlOrMeta && key === 'c') {
+    if (isAltShortcut && key === 'c') {
       const selText = window.getSelection()?.toString() || '';
       if (!selText) {
         e.preventDefault();
         mailStore.copyOrCutSelection('COPY');
       }
-    } else if (isCtrlOrMeta && key === 'x') {
+    } else if (isAltShortcut && key === 'x') {
       e.preventDefault();
       mailStore.copyOrCutSelection('CUT');
-    } else if (isCtrlOrMeta && key === 'v') {
+    } else if (isAltShortcut && key === 'v') {
       e.preventDefault();
       void mailStore.pasteClipboardToFolder();
-    } else if (isCtrlOrMeta && key === 'z') {
+    } else if (isAltShortcut && key === 'z') {
       e.preventDefault();
       void mailStore.triggerUndo();
-    } else if (isCtrlOrMeta && key === 'a') {
+    } else if (isAltShortcut && key === 'a') {
       e.preventDefault();
       mailStore.selectAllInCurrentList();
-    } else if (isCtrlOrMeta && key === 'n') {
+    } else if (isAltShortcut && key === 'n') {
       e.preventDefault();
       mailStore.openComposeModal('NEW');
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -184,24 +184,24 @@ function handleGlobalKeyDown(e: KeyboardEvent) {
         e.preventDefault();
         void mailStore.deleteSelectedMessages(undefined, e.shiftKey);
       }
-    } else if (!isCtrlOrMeta && e.key === 'ArrowDown') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowDown') {
       e.preventDefault();
       mailStore.navigateSelection(1, e.shiftKey);
-    } else if (!isCtrlOrMeta && e.key === 'ArrowUp') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowUp') {
       e.preventDefault();
       mailStore.navigateSelection(-1, e.shiftKey);
     }
   } else if (suiteStore.activeModule === 'calendar') {
-    if (isCtrlOrMeta && key === 'c') {
+    if (isAltShortcut && key === 'c') {
       e.preventDefault();
       calendarStore.copyOrCutSelection('COPY');
-    } else if (isCtrlOrMeta && key === 'x') {
+    } else if (isAltShortcut && key === 'x') {
       e.preventDefault();
       calendarStore.copyOrCutSelection('CUT');
-    } else if (isCtrlOrMeta && key === 'v') {
+    } else if (isAltShortcut && key === 'v') {
       e.preventDefault();
       void calendarStore.pasteToDate();
-    } else if (isCtrlOrMeta && key === 'z') {
+    } else if (isAltShortcut && key === 'z') {
       e.preventDefault();
       void calendarStore.triggerUndo();
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -211,16 +211,16 @@ function handleGlobalKeyDown(e: KeyboardEvent) {
       }
     }
   } else if (suiteStore.activeModule === 'contacts') {
-    if (isCtrlOrMeta && key === 'n') {
+    if (isAltShortcut && key === 'n') {
       e.preventDefault();
       contactsStore.openCreateContactModal();
-    } else if (isCtrlOrMeta && key === 'a') {
+    } else if (isAltShortcut && key === 'a') {
       e.preventDefault();
       contactsStore.selectAllInCurrentList();
-    } else if (!isCtrlOrMeta && e.key === 'ArrowDown') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowDown') {
       e.preventDefault();
       contactsStore.navigateSelection(1, e.shiftKey);
-    } else if (!isCtrlOrMeta && e.key === 'ArrowUp') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'ArrowUp') {
       e.preventDefault();
       contactsStore.navigateSelection(-1, e.shiftKey);
     }

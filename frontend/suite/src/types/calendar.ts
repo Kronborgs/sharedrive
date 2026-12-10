@@ -26,7 +26,7 @@ export interface CalendarSource {
   color: string;          // Aktiv farve (kan være lokalt overskrevet)
   serverColor: string;    // SOGo's oprindelige serverfarve
   localColorOverride?: string | null;
-  readOnly: boolean;      // Låser redigering, Drag & Drop og Ctrl+V hvis true
+  readOnly: boolean;      // Låser redigering, Drag & Drop og Alt+V hvis true
   isShared: boolean;      // Delt SOGo/Suite kalender
   sharePermission?: CalendarSharePermission;
   userShareId?: string;

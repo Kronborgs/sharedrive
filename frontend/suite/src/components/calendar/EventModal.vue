@@ -433,7 +433,7 @@ const safeVideoUrl = computed(() => {
                 v-if="attendees.length > 0"
                 class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30"
               >
-                Ctrl+C spærret (Mødesikkerhed)
+                Alt+C spærret (Mødesikkerhed)
               </span>
             </div>
 

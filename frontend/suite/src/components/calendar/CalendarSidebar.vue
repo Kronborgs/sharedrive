@@ -431,7 +431,7 @@ function removeSingleClipboardEvent(evId: string) {
         <div
           v-if="!store.isPublicShareMode && store.writableCalendars.length > 1"
           class="mb-2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-950/60 border border-slate-800/80"
-          title="Mål-kalender når du opretter ny aftale eller bruger Ctrl+V"
+          title="Mål-kalender når du opretter ny aftale eller bruger Alt+V"
         >
           <span class="text-[10.5px] text-slate-400 shrink-0">Skriv i:</span>
           <select
@@ -1153,7 +1153,7 @@ function removeSingleClipboardEvent(evId: string) {
               @click="store.pasteToDate()"
             >
               <ClipboardPaste class="w-3.5 h-3.5 shrink-0" />
-              <span class="truncate">Indsæt her (Ctrl+V)</span>
+              <span class="truncate">Indsæt her (Alt+V)</span>
             </button>
           </div>
         </div>

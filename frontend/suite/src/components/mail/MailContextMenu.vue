@@ -159,7 +159,7 @@ function handleCreateCalendarEvent() {
           <span class="flex items-center gap-2">
             <Copy class="w-3.5 h-3.5 text-emerald-400" /> Kopiér til mappe
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+C</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+C</kbd>
         </button>
 
         <button
@@ -170,7 +170,7 @@ function handleCreateCalendarEvent() {
           <span class="flex items-center gap-2">
             <Scissors class="w-3.5 h-3.5 text-amber-400" /> Klip (flyt til mappe)
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+X</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+X</kbd>
         </button>
 
         <button
@@ -302,7 +302,7 @@ function handleCreateCalendarEvent() {
           <span class="flex items-center gap-2">
             <ClipboardPaste class="w-3.5 h-3.5 text-emerald-400" /> Indsæt her ({{ store.clipboard.messages.length }})
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+V</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+V</kbd>
         </button>
 
         <button
@@ -314,7 +314,7 @@ function handleCreateCalendarEvent() {
           <span class="flex items-center gap-2">
             <Undo2 class="w-3.5 h-3.5 text-blue-400" /> Fortryd seneste
           </span>
-          <kbd class="text-[10px] text-slate-400">Ctrl+Z</kbd>
+          <kbd class="text-[10px] text-slate-400">Alt+Z</kbd>
         </button>
       </template>
     </div>

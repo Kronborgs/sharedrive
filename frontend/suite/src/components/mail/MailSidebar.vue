@@ -353,7 +353,7 @@ async function handleDropOnFolder(e: DragEvent, targetFolder: MailFolder) {
           </div>
         </form>
 
-        <!-- Liste af mapper (understøtter også træk-og-slip samt skjult Ctrl+C / Ctrl+X / Ctrl+V af e-mails) -->
+        <!-- Liste af mapper (understøtter også træk-og-slip samt skjult Alt+C / Alt+X / Alt+V af e-mails) -->
         <div class="space-y-1">
           <div
             v-for="{ folder, depth, hasChildren } in visibleFolders"
@@ -439,7 +439,7 @@ async function handleDropOnFolder(e: DragEvent, targetFolder: MailFolder) {
       </div>
     </div>
 
-    <!-- Bund: Hurtig adgang til Afsender-Aliaser & Sieve Mail-Filtre (Udklipsholder kører usynligt i baggrunden med Ctrl+C / Ctrl+X / Ctrl+V) -->
+    <!-- Bund: Hurtig adgang til Afsender-Aliaser & Sieve Mail-Filtre (Udklipsholder kører usynligt i baggrunden med Alt+C / Alt+X / Alt+V) -->
     <div class="pt-3 border-t border-slate-800 space-y-2">
       <div class="grid grid-cols-2 gap-1.5">
         <button

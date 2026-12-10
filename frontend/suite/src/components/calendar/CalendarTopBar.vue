@@ -280,7 +280,7 @@ function formatShortDateTime(ev: CalendarEvent): string {
         type="button"
         :disabled="store.undoStack.length === 0"
         class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition disabled:opacity-40 disabled:cursor-not-allowed bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
-        title="Fortryd seneste handling (Ctrl+Z)"
+        title="Fortryd seneste handling (Alt+Z)"
         @click="store.triggerUndo()"
       >
         <Undo2 class="w-3.5 h-3.5" />
@@ -390,13 +390,13 @@ function formatShortDateTime(ev: CalendarEvent): string {
             <span>Skift Mail / Kalender / Kontakter:</span>
             <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Alt + 1 / 2 / 3</kbd>
             <span>Kopiér begivenhed:</span>
-            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Ctrl + C</kbd>
+            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Alt + C</kbd>
             <span>Klip begivenhed:</span>
-            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Ctrl + X</kbd>
+            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Alt + X</kbd>
             <span>Indsæt på valgt dag:</span>
-            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Ctrl + V</kbd>
+            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Alt + V</kbd>
             <span>Fortryd handling:</span>
-            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Ctrl + Z</kbd>
+            <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Alt + Z</kbd>
             <span>Slet til papirkurv:</span>
             <kbd class="justify-self-end px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-100 rounded text-[10px] font-semibold">Delete</kbd>
             <span>Markér flere aftaler:</span>
@@ -410,7 +410,7 @@ function formatShortDateTime(ev: CalendarEvent): string {
           <div class="pt-2 border-t border-slate-800 flex items-start gap-2 text-[11px] text-slate-400">
             <ShieldCheck class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              <strong class="text-slate-200">Mødesikkerhed aktiv:</strong> Møder med andre inviterede deltagere spærres automatisk for <code class="text-slate-300">Ctrl+C</code>.
+              <strong class="text-slate-200">Mødesikkerhed aktiv:</strong> Møder med andre inviterede deltagere spærres automatisk for <code class="text-slate-300">Alt+C</code>.
             </span>
           </div>
         </div>

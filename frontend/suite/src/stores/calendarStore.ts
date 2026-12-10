@@ -1581,7 +1581,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     }
     clearUndoTimer(last.id);
     await last.undo();
-    notify('Handling fortrudt (Ctrl+Z)', last.label, 'success');
+    notify('Handling fortrudt (Alt+Z)', last.label, 'success');
   }
 
   async function saveEvent(
@@ -1731,7 +1731,7 @@ export const useCalendarStore = defineStore('calendar', () => {
 
       notify(
         label,
-        'Flyttet til den lokale 30-dages papirkurv (Tryk Ctrl+Z for at fortryde).',
+        'Flyttet til den lokale 30-dages papirkurv (Tryk Alt+Z for at fortryde).',
         'info'
       );
     }
@@ -1875,7 +1875,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     if (candidates.length === 0) {
       notify(
         'Ingen begivenhed valgt',
-        'Klik først på en begivenhed (eller en dag med begivenheder), og tryk derefter Ctrl+C.',
+        'Klik først på en begivenhed (eller en dag med begivenheder), og tryk derefter Alt+C.',
         'warning'
       );
       return;
@@ -1887,7 +1887,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     if (blockedMeetings.length > 0 && allowed.length === 0) {
       notify(
         'Kopiering spærret (Mødesikkerhed)',
-        `"${blockedMeetings[0].title}" indeholder inviterede mødedeltagere. Ctrl+C er deaktiveret på møder med gæster.`,
+        `"${blockedMeetings[0].title}" indeholder inviterede mødedeltagere. Alt+C er deaktiveret på møder med gæster.`,
         'error'
       );
       return;
@@ -1932,7 +1932,7 @@ export const useCalendarStore = defineStore('calendar', () => {
 
     notify(
       mode === 'COPY' ? `Kopieret: ${titleSummary}` : `Klippet: ${titleSummary}`,
-      `Klik på en ny dag i kalenderen og tryk Ctrl+V (eller højreklik -> Indsæt)${skippedNotice}.`,
+      `Klik på en ny dag i kalenderen og tryk Alt+V (eller højreklik -> Indsæt)${skippedNotice}.`,
       'success'
     );
   }
@@ -1942,7 +1942,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     if (!clipboard.value.events.length || !clipboard.value.sourceAnchorDate) {
       notify(
         'Udklipsholderen er tom',
-        'Kopiér først en begivenhed med Ctrl+C eller højreklik.',
+        'Kopiér først en begivenhed med Alt+C eller højreklik.',
         'warning'
       );
       return;
@@ -1952,7 +1952,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     if (!targetRaw) {
       notify(
         'Vælg en dato først',
-        'Klik på den dag i kalenderen, hvor du vil indsætte (Ctrl+V).',
+        'Klik på den dag i kalenderen, hvor du vil indsætte (Alt+V).',
         'warning'
       );
       return;
@@ -1974,7 +1974,7 @@ export const useCalendarStore = defineStore('calendar', () => {
         if (!defaultWritableCalendar.value) {
           notify(
             'Ingen skrivbar kalender',
-            'Kan ikke indsætte (Ctrl+V), da alle kalendere er Read-Only.',
+            'Kan ikke indsætte (Alt+V), da alle kalendere er Read-Only.',
             'error'
           );
           return;
@@ -2061,8 +2061,8 @@ export const useCalendarStore = defineStore('calendar', () => {
       });
 
       notify(
-        `Indsatte ${createdIds.length} begivenhed(er) (Ctrl+V)`,
-        `Placeret på ${targetDateOnly} (Tryk Ctrl+Z for at fortryde).`,
+        `Indsatte ${createdIds.length} begivenhed(er) (Alt+V)`,
+        `Placeret på ${targetDateOnly} (Tryk Alt+Z for at fortryde).`,
         'success'
       );
     }

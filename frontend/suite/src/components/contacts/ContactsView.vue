@@ -709,7 +709,7 @@ async function handleQuickPhotoChange(e: Event, contact: Contact) {
               type="button"
               class="p-0.5 rounded transition shrink-0"
               :class="allVisibleSelected ? 'text-blue-400' : 'text-slate-400 hover:text-slate-200'"
-              :title="allVisibleSelected ? 'Fravælg alle viste' : 'Markér alle viste (Ctrl+A)'"
+              :title="allVisibleSelected ? 'Fravælg alle viste' : 'Markér alle viste (Alt+A)'"
               @click="store.selectAllInCurrentList()"
             >
               <CheckSquare v-if="allVisibleSelected" class="w-4 h-4" />

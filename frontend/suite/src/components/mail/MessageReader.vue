@@ -470,7 +470,7 @@ function downloadIcsInvite() {
       </div>
       <h3 class="text-sm font-bold text-slate-200">Vælg en e-mail for at læse den</h3>
       <p class="text-xs text-slate-400 mt-1 max-w-sm">
-        Brug piletasterne <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">↑</kbd> / <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">↓</kbd> til at bladre, eller tryk <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">Ctrl+N</kbd> for at skrive en ny e-mail.
+        Brug piletasterne <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">↑</kbd> / <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">↓</kbd> til at bladre, eller tryk <kbd class="px-1.5 py-0.5 bg-black/40 border border-white/15 rounded text-slate-200">Alt+N</kbd> for at skrive en ny e-mail.
       </p>
     </div>
 
@@ -590,7 +590,7 @@ function downloadIcsInvite() {
           <button
             type="button"
             class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-            title="Kopiér til udklipsholder (Ctrl+C)"
+            title="Kopiér til udklipsholder (Alt+C)"
             @click="store.copyOrCutSelection('COPY', [msg])"
           >
             <Copy class="w-3.5 h-3.5 text-emerald-400" />
@@ -598,7 +598,7 @@ function downloadIcsInvite() {
           <button
             type="button"
             class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition"
-            title="Klip til udklipsholder (Ctrl+X)"
+            title="Klip til udklipsholder (Alt+X)"
             @click="store.copyOrCutSelection('CUT', [msg])"
           >
             <Scissors class="w-3.5 h-3.5 text-amber-400" />

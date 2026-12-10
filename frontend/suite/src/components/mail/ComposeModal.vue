@@ -567,7 +567,7 @@ function collectEditorContent(): { text: string; html?: string } {
 }
 
 function handleComposeKeyDown(e: KeyboardEvent) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key === 'Enter') {
     e.preventDefault();
     if (!store.isSendingMail) {
       void handleSubmitSend();
@@ -1140,13 +1140,13 @@ async function handleDiscardDraft() {
               <button
                 type="submit"
                 :disabled="store.isSendingMail || isReadingAttachments"
-                title="Send e-mail (Ctrl+Enter)"
+                title="Send e-mail (Alt+Enter)"
                 class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold flex items-center gap-1.5 shadow transition"
               >
                 <Send class="w-3.5 h-3.5" />
                 <span>{{ store.isSendingMail ? 'Sender...' : 'Send e-mail' }}</span>
                 <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-blue-700/80 text-blue-100 text-[10px] font-normal">
-                  Ctrl+Enter
+                  Alt+Enter
                 </kbd>
               </button>
             </div>

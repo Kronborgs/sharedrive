@@ -835,12 +835,12 @@ export const useMailStore = defineStore('mail', () => {
           seen: latest.previousSeen
         });
         await loadFolderMessages(activeFolderPath.value, true, true);
-        notify('Fortrudt (Ctrl+Z)', latest.label, 'info');
+        notify('Fortrudt (Alt+Z)', latest.label, 'info');
       } else if (latest.type === 'TRANSFER' && latest.targetFolder) {
         await selectFolder(latest.targetFolder);
         notify(
           'Åbnede mål-mappen',
-          `Beskederne ligger i "${latest.targetFolder}" og kan flyttes tilbage med Ctrl+X / Ctrl+V.`,
+          `Beskederne ligger i "${latest.targetFolder}" og kan flyttes tilbage med Alt+X / Alt+V.`,
           'info'
         );
       }
@@ -946,9 +946,9 @@ export const useMailStore = defineStore('mail', () => {
 
     notify(
       mode === 'CUT'
-        ? `${selected.length} e-mail(s) klippet (Ctrl+X)`
-        : `${selected.length} e-mail(s) kopieret (Ctrl+C)`,
-      'Vælg en mål-mappe i sidepanelet og tryk Ctrl+V (eller klik Indsæt).',
+        ? `${selected.length} e-mail(s) klippet (Alt+X)`
+        : `${selected.length} e-mail(s) kopieret (Alt+C)`,
+      'Vælg en mål-mappe i sidepanelet og tryk Alt+V (eller klik Indsæt).',
       'info'
     );
   }
@@ -983,7 +983,7 @@ export const useMailStore = defineStore('mail', () => {
 
       const targetName = folders.value.find((f) => f.path === target)?.name || target;
       notify(
-        mode === 'CUT' ? 'E-mails flyttet (Ctrl+V)' : 'E-mails kopieret (Ctrl+V)',
+        mode === 'CUT' ? 'E-mails flyttet (Alt+V)' : 'E-mails kopieret (Alt+V)',
         `${uids.length} e-mail(s) blev ${mode === 'CUT' ? 'flyttet' : 'kopieret'} til "${targetName}".`,
         'success'
       );

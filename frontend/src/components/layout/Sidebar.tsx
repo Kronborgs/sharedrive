@@ -875,7 +875,8 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
     if (notesApp) baseTitle = 'Sharedrive Noter'
     if (roomsApp) baseTitle = 'Sharedrive Rooms'
     const badge = unreadChatMessages > 99 ? '99+' : unreadChatMessages
-    const parts = [unreadMail > 0 ? `✉ ${unreadMail > 99 ? '99+' : unreadMail}` : '', unreadChatMessages > 0 ? `💬 ${badge}` : '', playlist.isPlaying && currentTrack?.name ? `♫ ${currentTrack.name}` : '', baseTitle]
+    const mailBadge = unreadMail > 99 ? '99+' : unreadMail
+    const parts = [unreadMail > 0 ? `✉ ${mailBadge}` : '', unreadChatMessages > 0 ? `💬 ${badge}` : '', playlist.isPlaying && currentTrack?.name ? `♫ ${currentTrack.name}` : '', baseTitle]
     document.title = parts.filter(Boolean).join(' — ')
 
     const previousUnread = previousUnreadChatMessages.current

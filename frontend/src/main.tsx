@@ -39,12 +39,12 @@ function pwaIdentity(pathname: string): PwaIdentity {
 function syncPwaIdentity(pathname: string) {
   const identity = pwaIdentity(pathname)
   document.querySelector<HTMLLinkElement>('#app-manifest')?.setAttribute('href', identity.manifest)
-  document.title = identity.title
   document.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute('content', identity.description)
   document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.shortTitle)
   document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.setAttribute('href', identity.appleIcon)
 }
 
+document.title = pwaIdentity(window.location.pathname).title
 syncPwaIdentity(window.location.pathname)
 
 // Apply theme before first paint to prevent FOUC

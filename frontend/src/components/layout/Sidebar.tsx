@@ -122,8 +122,7 @@ function getAccountNav(user: AppUser, roomsAvailable: boolean | undefined) {
     : guestNav.filter(item => item.to !== '/rooms' || roomsAvailable)
 }
 
-function MailSidebarLinks({ user, close, collapsed }: Readonly<{ user: AppUser; close?: () => void; collapsed?: boolean }>) {
-  const { t } = useI18n()
+function useInboxUnread(user: AppUser) {
   const mailcow = useMailcowNavigation(user)
   const { data: folders } = useQuery({
     queryKey: ['mailcow-inbox-unread', user?.id],
@@ -134,7 +133,12 @@ function MailSidebarLinks({ user, close, collapsed }: Readonly<{ user: AppUser; 
     retry: false,
   })
   const inbox = folders?.find(folder => folder.specialUse === 'inbox') ?? folders?.find(folder => folder.path.toUpperCase() === 'INBOX')
-  const unread = Math.max(0, inbox?.unread ?? 0)
+  return mailcow.enabled && mailcow.connected ? Math.max(0, inbox?.unread ?? 0) : 0
+}
+
+function MailSidebarLinks({ user, unread, close, collapsed }: Readonly<{ user: AppUser; unread: number; close?: () => void; collapsed?: boolean }>) {
+  const { t } = useI18n()
+  const mailcow = useMailcowNavigation(user)
   const currentView = useRouterState({ select: state => {
     if (state.location.pathname !== '/mail') return null
     const view = state.location.search.view
@@ -830,6 +834,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
   })
 
   const currentTrack = playlist.tracks[playlist.currentIndex]
+  const unreadMail = useInboxUnread(user)
   const isGuest = user?.role === 'guest'
   const roomsApp = state.location.pathname === '/rooms' || state.location.pathname.startsWith('/rooms/')
   const productAllowed = (product: "files" | "rooms" | "notes" | "music") => user?.product_access?.[product] !== "none"
@@ -870,14 +875,15 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
     if (notesApp) baseTitle = 'Sharedrive Noter'
     if (roomsApp) baseTitle = 'Sharedrive Rooms'
     const badge = unreadChatMessages > 99 ? '99+' : unreadChatMessages
-    document.title = unreadChatMessages > 0 ? `(${badge}) ${baseTitle}` : baseTitle
+    const parts = [unreadMail > 0 ? `✉ ${unreadMail > 99 ? '99+' : unreadMail}` : '', unreadChatMessages > 0 ? `💬 ${badge}` : '', playlist.isPlaying && currentTrack?.name ? `♫ ${currentTrack.name}` : '', baseTitle]
+    document.title = parts.filter(Boolean).join(' — ')
 
     const previousUnread = previousUnreadChatMessages.current
     if (previousUnread !== null && unreadChatMessages > previousUnread && !roomsApp) {
       toast.info(t('rooms.newMessages' as never), { duration: 5000 })
     }
     previousUnreadChatMessages.current = unreadChatMessages
-  }, [state.location.pathname, unreadChatMessages, roomsApp, t])
+  }, [state.location.pathname, unreadChatMessages, unreadMail, roomsApp, t, playlist.isPlaying, currentTrack?.name])
 
   const handleAddMusic = async (fileIds: string[]) => {
     setShowAddMusic(false)
@@ -936,7 +942,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
             {(isGuest ? accountNav : visibleMainNav).map(item => (
               <NavLink key={item.to} item={item} collapsed={collapsed} badge={item.to === '/rooms' ? unreadChatMessages : 0} />
             ))}
-            <MailSidebarLinks user={user} close={onClose} collapsed={collapsed} />
+            <MailSidebarLinks user={user} unread={unreadMail} close={onClose} collapsed={collapsed} />
           </nav>
 
           {canUseMediaPlayer && !playlist.activePlaylistId && (

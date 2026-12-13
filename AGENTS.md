@@ -23,6 +23,9 @@ Read this file before making changes, commits, or remote Git operations in this 
 - Do not create automatic commits.
 - Before committing, show or verify the intended changed files and ensure no unrelated files are included.
 - Use a clear commit message describing the approved scope.
+- For commits containing Codex-assisted changes, include the trailer `Co-authored-by: Codex <noreply@openai.com>`.
+- Credit other tools only when they actually contributed to the commit.
+- Always preserve the required approval workflows for commits and pushes.
 
 ## Validation
 

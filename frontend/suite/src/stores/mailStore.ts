@@ -1076,12 +1076,21 @@ export const useMailStore = defineStore('mail', () => {
     const needsPermanentConfirm =
       forcePermanent || allAlreadyInTrash || activeFolder.value?.specialUse === 'trash';
 
-    if (needsPermanentConfirm) {
-      const confirmText =
-        targets.length === 1
-          ? `Vil du slette "${targets[0].subject || '(Intet emne)'}" permanent?\n\nE-mailen flyttes IKKE til papirkurven og kan ikke gendannes.`
-          : `Vil du slette ${targets.length} e-mails permanent?\n\nDe flyttes IKKE til papirkurven og kan ikke gendannes.`;
-      if (!window.confirm(confirmText)) {
+    const starredCount = targets.filter((message) => message.flagged).length;
+    if (needsPermanentConfirm || starredCount > 0) {
+      const action = needsPermanentConfirm ? 'slette permanent' : 'flytte til papirkurven';
+      const question = targets.length === 1
+        ? `Vil du ${action} "${targets[0].subject || '(Intet emne)'}"?`
+        : `Vil du ${action} ${targets.length} e-mails?`;
+      let starredWarning = '';
+      if (starredCount === 1) starredWarning = targets.length === 1
+        ? '\n\nE-mailen er stjernemarkeret.'
+        : '\n\n1 af e-mailene er stjernemarkeret.';
+      else if (starredCount > 1) starredWarning = `\n\n${starredCount} af e-mailene er stjernemarkerede.`;
+      const permanentWarning = needsPermanentConfirm
+        ? '\n\nPermanent slettede e-mails kan ikke gendannes.'
+        : '';
+      if (!window.confirm(question + starredWarning + permanentWarning)) {
         return;
       }
     }

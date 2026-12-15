@@ -363,6 +363,7 @@ export const useMailStore = defineStore('mail', () => {
   }
 
   function resetState() {
+    finishDeleteConfirmation(false);
     window.removeEventListener('focus', autoRefreshMail);
     if (autoRefreshTimer) {
       clearInterval(autoRefreshTimer);
@@ -1055,6 +1056,22 @@ export const useMailStore = defineStore('mail', () => {
     }
   }
 
+  const deleteConfirmation = ref<{ question: string; warning: string; permanent: boolean } | null>(null);
+  let resolveDeleteConfirmation: ((confirmed: boolean) => void) | null = null;
+
+  function finishDeleteConfirmation(confirmed: boolean) {
+    const resolve = resolveDeleteConfirmation;
+    resolveDeleteConfirmation = null;
+    deleteConfirmation.value = null;
+    resolve?.(confirmed);
+  }
+
+  function confirmDelete(question: string, warning: string, permanent: boolean): Promise<boolean> {
+    if (resolveDeleteConfirmation) return Promise.resolve(false);
+    deleteConfirmation.value = { question, warning, permanent };
+    return new Promise((resolve) => { resolveDeleteConfirmation = resolve; });
+  }
+
   async function deleteSelectedMessages(explicitMessages?: MailHeader[], forcePermanent = false) {
     const selected =
       explicitMessages && explicitMessages.length > 0
@@ -1090,7 +1107,7 @@ export const useMailStore = defineStore('mail', () => {
       const permanentWarning = needsPermanentConfirm
         ? '\n\nPermanent slettede e-mails kan ikke gendannes.'
         : '';
-      if (!window.confirm(question + starredWarning + permanentWarning)) {
+      if (!await confirmDelete(question, (starredWarning + permanentWarning).trim(), needsPermanentConfirm)) {
         return;
       }
     }
@@ -1679,6 +1696,8 @@ export const useMailStore = defineStore('mail', () => {
     pasteClipboardToFolder,
     moveMessagesToFolder,
     deleteSelectedMessages,
+    deleteConfirmation,
+    finishDeleteConfirmation,
     markMessagesAsSpam,
     createFolder,
     renameFolder,

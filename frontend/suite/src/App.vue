@@ -4,6 +4,7 @@ import { consumeShareMailDraft } from '../../src/lib/share-mail-draft';
 
 import MobileBottomNav from './components/shared/MobileBottomNav.vue';
 import MailView from './components/mail/MailView.vue';
+import DeleteMailDialog from './components/mail/DeleteMailDialog.vue';
 import CalendarView from './components/calendar/CalendarView.vue';
 import ContactsView from './components/contacts/ContactsView.vue';
 import ContactModal from './components/contacts/ContactModal.vue';
@@ -40,6 +41,7 @@ watch(() => mailStore.inboxUnreadCount, () => {
 const isAnyModalOpen = computed(
   () =>
     suiteStore.isLoginModalOpen ||
+    !!mailStore.deleteConfirmation ||
     mailStore.isComposeModalOpen ||
     mailStore.isAliasModalOpen ||
     mailStore.isSieveModalOpen ||
@@ -246,6 +248,7 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <DeleteMailDialog />
   <div class="suite-app-height w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden relative">
     <!-- Fælles tema-baggrundsbillede & stemningsoverlay -->
     <div

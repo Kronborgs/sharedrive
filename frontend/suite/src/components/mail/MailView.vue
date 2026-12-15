@@ -205,8 +205,9 @@ function resetMsgListHeight() {
 
       <!-- Desktop Layout A: 3-Kolonne Widescreen -->
       <template v-else-if="store.layoutMode === 'THREE_COL'">
-        <MessageList :width="msgListWidth" :split-mode="false" />
+        <MessageList :width="msgListWidth" :full-width="!store.activeMessageId" :split-mode="false" />
         <div
+          v-if="store.activeMessageId"
           class="cursor-col-resize transition-colors shrink-0 relative"
           :class="currentTheme.wallpaper ? 'w-2 bg-transparent hover:bg-white/15 active:bg-white/25 rounded-full my-2' : 'w-1.5 bg-slate-800/80 hover:bg-blue-500 active:bg-blue-400'"
           title="Træk for at tilpasse beskedlistens bredde (dobbeltklik for standardbredde)"
@@ -215,13 +216,14 @@ function resetMsgListHeight() {
         >
           <div class="absolute inset-y-0 -left-1 -right-1"></div>
         </div>
-        <MessageReader />
+        <MessageReader v-if="store.activeMessageId" />
       </template>
 
       <!-- Desktop Layout B: Klassisk Split-View -->
       <div v-else class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
-        <MessageList :height="msgListHeight" :split-mode="true" />
+        <MessageList :height="msgListHeight" :full-width="!store.activeMessageId" :split-mode="true" />
         <div
+          v-if="store.activeMessageId"
           class="cursor-row-resize transition-colors shrink-0 relative"
           :class="currentTheme.wallpaper ? 'h-2 bg-transparent hover:bg-white/15 active:bg-white/25 rounded-full mx-2' : 'h-1.5 bg-slate-800/80 hover:bg-blue-500 active:bg-blue-400'"
           title="Træk for at tilpasse beskedlistens højde (dobbeltklik for standardhøjde)"
@@ -230,7 +232,7 @@ function resetMsgListHeight() {
         >
           <div class="absolute inset-x-0 -top-1 -bottom-1"></div>
         </div>
-        <MessageReader />
+        <MessageReader v-if="store.activeMessageId" />
       </div>
     </div>
 

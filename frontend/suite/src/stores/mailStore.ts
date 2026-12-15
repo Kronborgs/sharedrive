@@ -89,6 +89,13 @@ export const useMailStore = defineStore('mail', () => {
   const activeMessageId = ref<string | null>(null);
   const activeMessageDetail = ref<MailDetail | null>(null);
 
+  watch(selectedMessageIds, (ids) => {
+    if (ids.length === 0) {
+      activeMessageId.value = null;
+      activeMessageDetail.value = null;
+    }
+  });
+
   // Filtrering & Søgning
   const searchQuery = ref('');
   const filterMode = ref<'ALL' | 'UNREAD' | 'FLAGGED' | 'ATTACHMENTS'>('ALL');
@@ -429,19 +436,19 @@ export const useMailStore = defineStore('mail', () => {
   }
 
   async function selectFolder(folderPath: string) {
-    if (searchQuery.value.trim()) {
+    const hadSearch = Boolean(searchQuery.value.trim());
+    if (hadSearch) {
       searchQuery.value = '';
       isGlobalSearchActive.value = false;
-    } else if (activeFolderPath.value === folderPath && messages.value.length > 0) {
-      return;
     }
+    const sameLoadedFolder = !hadSearch && activeFolderPath.value === folderPath && messages.value.length > 0;
     activeFolderPath.value = folderPath;
     selectedMessageIds.value = [];
     selectionAnchorId.value = null;
     selectionFocusId.value = null;
     activeMessageId.value = null;
     activeMessageDetail.value = null;
-    await loadFolderMessages(folderPath, false);
+    if (!sameLoadedFolder) await loadFolderMessages(folderPath, false);
   }
 
   const hasMoreMessages = computed<boolean>(
@@ -688,7 +695,7 @@ export const useMailStore = defineStore('mail', () => {
 
     try {
       const cachedDetail = await db.mailDetails.get(msg.id);
-      if (cachedDetail) {
+      if (cachedDetail && activeMessageId.value === msg.id) {
         activeMessageDetail.value = cachedDetail;
       }
     } catch {
@@ -698,7 +705,7 @@ export const useMailStore = defineStore('mail', () => {
     isLoadingMessage.value = true;
     try {
       const detail = await fetchMessageDetailApi(msg.folder, msg.uid, true);
-      activeMessageDetail.value = detail;
+      if (activeMessageId.value === msg.id) activeMessageDetail.value = detail;
 
       const idx = messages.value.findIndex((m) => m.id === msg.id);
       if (idx >= 0 && !messages.value[idx].seen) {

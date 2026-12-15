@@ -65,6 +65,9 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
           if (message.view === 'mail') onTabChange('inbox')
           if (message.view === 'calendar' || message.view === 'contacts') onTabChange(message.view)
           break
+        case 'sharedrive-suite-modal':
+          if (typeof message.open === 'boolean') document.documentElement.toggleAttribute('data-suite-modal-open', message.open)
+          break
         case 'sharedrive-mail-unread-changed':
           void queryClient.invalidateQueries({ queryKey: ['mailcow-inbox-unread', userId] })
           break
@@ -80,6 +83,8 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
     sendView()
     return () => window.removeEventListener('message', receive)
   }, [frameSource, initialTab, tab, onTabChange, onClose, settings, queryClient, userId])
+
+  useEffect(() => () => document.documentElement.removeAttribute('data-suite-modal-open'), [])
 
   if (fallback) return <MailcowWorkspace userId={userId} accountKey={accountKey} username={username} tab={tab} settings={settings} draft={fallback.draft} />
   if (!frameSource) return <p className="p-4 text-sm text-muted">{t('settings.loading')}</p>

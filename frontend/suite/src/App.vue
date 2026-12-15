@@ -53,6 +53,13 @@ const isAnyModalOpen = computed(
     contactsStore.isContactModalOpen
 );
 
+watch(isAnyModalOpen, (open) => {
+  document.documentElement.toggleAttribute('data-suite-modal-open', open);
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'sharedrive-suite-modal', open }, window.location.origin);
+  }
+}, { immediate: true });
+
 // Dynamisk browser-fanebladstitel med ulæste mails + aktivt modul
 watch(
   [

@@ -84,7 +84,7 @@ export function MailcowLauncher({ userId, accountKey, username, tab, settings, o
     return () => window.removeEventListener('message', receive)
   }, [frameSource, initialTab, tab, onTabChange, onClose, settings, queryClient, userId])
 
-  useEffect(() => () => document.documentElement.removeAttribute('data-suite-modal-open'), [])
+  useEffect(() => () => { delete document.documentElement.dataset.suiteModalOpen }, [])
 
   if (fallback) return <MailcowWorkspace userId={userId} accountKey={accountKey} username={username} tab={tab} settings={settings} draft={fallback.draft} />
   if (!frameSource) return <p className="p-4 text-sm text-muted">{t('settings.loading')}</p>

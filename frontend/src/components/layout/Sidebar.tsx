@@ -876,7 +876,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
     if (roomsApp) baseTitle = 'Sharedrive Rooms'
     const badge = unreadChatMessages > 99 ? '99+' : unreadChatMessages
     const mailBadge = unreadMail > 99 ? '99+' : unreadMail
-    const parts = [unreadMail > 0 ? `✉︎ ${mailBadge}` : '', unreadChatMessages > 0 ? `💬 ${badge}` : '', playlist.isPlaying && currentTrack?.name ? `♫ ${currentTrack.name}` : '', baseTitle]
+    const parts = [unreadMail > 0 ? `✉︎ ${mailBadge}` : '', unreadChatMessages > 0 ? `🗪︎ ${badge}` : '', playlist.isPlaying && currentTrack?.name ? `♫ ${currentTrack.name}` : '', baseTitle]
     document.title = parts.filter(Boolean).join(' — ')
 
     const previousUnread = previousUnreadChatMessages.current

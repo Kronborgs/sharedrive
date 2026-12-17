@@ -167,6 +167,18 @@
   <!-- Generate each with: openssl rand -hex 32 -->
 
   <Config
+    Name="Android Keystore Password"
+    Target="ANDROID_KEYSTORE_PASSWORD"
+    Default=""
+    Mode=""
+    Description="Optional password for the Android release keystore. Generate with: openssl rand -hex 32. Store and back up the keystore separately."
+    Type="Variable"
+    Display="always"
+    Required="false"
+    Mask="true"
+  ></Config>
+
+  <Config
     Name="Session Secret"
     Target="SESSION_SECRET"
     Default=""

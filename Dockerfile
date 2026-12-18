@@ -2,7 +2,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 1: Build frontend
 # ─────────────────────────────────────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM node:24.23.0-alpine AS suite-ui-builder
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine AS suite-ui-builder
 WORKDIR /frontend/suite
 COPY frontend/suite/package.json frontend/suite/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -10,7 +10,7 @@ COPY frontend/suite/ ./
 COPY frontend/src/lib/file-types.ts frontend/src/lib/share-mail-draft.ts frontend/src/lib/theme-palettes.ts frontend/src/lib/seasonal-snow.css frontend/src/lib/offline-mail-storage.ts /frontend/src/lib/
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM node:24.23.0-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine AS frontend-builder
 ARG VERSION=dev
 
 WORKDIR /fe
@@ -48,7 +48,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
 # ─────────────────────────────────────────────────────────────────────────────
 # Stage 3: Final runtime — Gotenberg image includes LibreOffice for Office → PDF
 # ─────────────────────────────────────────────────────────────────────────────
-FROM node:22.23.5-bookworm-slim AS mailcow-runtime
+FROM node:26.15.1-bookworm-slim AS mailcow-runtime
 WORKDIR /opt/sharedrive-mailcow
 COPY services/mailcow/package.json services/mailcow/package-lock.json ./
 RUN npm ci --ignore-scripts

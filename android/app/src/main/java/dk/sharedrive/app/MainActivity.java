@@ -4,7 +4,15 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -23,7 +31,14 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        showServerEntry();
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        if (!BuildConfig.SHAREDRIVE_BASE_URL.isEmpty()) {
+            server = Uri.parse(BuildConfig.SHAREDRIVE_BASE_URL);
+            openServer();
+        } else {
+            showServerEntry();
+        }
     }
 
     private void showServerEntry() {
@@ -49,7 +64,22 @@ public final class MainActivity extends Activity {
         });
         layout.addView(address);
         layout.addView(connect);
-        setContentView(layout);
+        setSafeContentView(layout);
+    }
+
+    private void setSafeContentView(View content) {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(android.graphics.Color.rgb(13, 17, 23));
+        root.addView(content, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            Insets safe = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        setContentView(root);
+        ViewCompat.requestApplyInsets(root);
     }
 
     private boolean sameOrigin(Uri uri) {
@@ -60,6 +90,9 @@ public final class MainActivity extends Activity {
 
     private void openServer() {
         webView = new WebView(this);
+        webView.getSettings().setUseWideViewPort(true);
+        webView.getSettings().setLoadWithOverviewMode(false);
+        webView.getSettings().setUserAgentString(webView.getSettings().getUserAgentString() + " SharedriveAndroid/1");
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(false);
@@ -89,7 +122,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(webView, new ViewGroup.LayoutParams(-1, -1));
+        setSafeContentView(webView);
         webView.loadUrl(server.toString());
     }
 
@@ -112,7 +145,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) webView.goBack();
-        else if (webView != null) { webView.destroy(); webView = null; showServerEntry(); }
+        else if (webView != null && BuildConfig.SHAREDRIVE_BASE_URL.isEmpty()) { webView.destroy(); webView = null; showServerEntry(); }
         else super.onBackPressed();
     }
 }

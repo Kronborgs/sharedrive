@@ -112,12 +112,13 @@ const isIos = computed<boolean>(() => {
 });
 
 const canPromptPwaInstall = computed<boolean>(
-  () => Boolean(deferredInstallPrompt.value) && !isStandalonePwa.value
+  () => Boolean(deferredInstallPrompt.value) && !isStandalonePwa.value && !/SharedriveAndroid\//.test(navigator.userAgent)
 );
 
 const showMobilePwaInstallBanner = computed<boolean>(
   () =>
     isMobile.value &&
+    !/SharedriveAndroid\//.test(navigator.userAgent) &&
     !isStandalonePwa.value &&
     !pwaBannerDismissed.value &&
     (canPromptPwaInstall.value || isIos.value)

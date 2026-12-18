@@ -15,7 +15,7 @@ export function ShareTargetHint() {
     () => localStorage.getItem(DISMISSED_KEY) === '1',
   )
 
-  if (dismissed) return null
+  if (dismissed || /SharedriveAndroid\//.test(navigator.userAgent)) return null
 
   // Only show on touch-capable devices where this feature is relevant
   const isTouch =

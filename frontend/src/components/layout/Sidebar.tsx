@@ -85,7 +85,7 @@ const adminNav: NavItem[] = [
   { to: '/admin/settings',     labelKey: 'nav.settings',    icon: <Settings size={16} /> },
 ]
 
-function NavLink({ item, badge = 0, collapsed = false }: Readonly<{ item: NavItem; badge?: number; collapsed?: boolean }>) {
+function NavLink({ item, badge = 0, collapsed = false, mobileCompact = false, onNavigate }: Readonly<{ item: NavItem; badge?: number; collapsed?: boolean; mobileCompact?: boolean; onNavigate?: () => void }>) {
   const state = useRouterState()
   const { t } = useI18n()
   const active = item.exact
@@ -94,6 +94,7 @@ function NavLink({ item, badge = 0, collapsed = false }: Readonly<{ item: NavIte
 
   return (
     <Link
+      onClick={onNavigate}
       to={item.to}
       title={t(item.labelKey as any)}
       aria-label={t(item.labelKey as any)}
@@ -104,9 +105,9 @@ function NavLink({ item, badge = 0, collapsed = false }: Readonly<{ item: NavIte
       }`}
     >
       <span className={active ? 'text-brand-600 dark:text-brand-400' : ''}>{item.icon}</span>
-      <span className={cn("flex-1", collapsed && "md:hidden")}>{t(item.labelKey as any)}</span>
+      <span className={cn("flex-1", (mobileCompact ? "hidden" : collapsed && "md:hidden"))}>{t(item.labelKey as any)}</span>
       {badge > 0 && (
-        <span className={cn("min-w-5 rounded-full bg-brand-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white", collapsed && "md:absolute md:ml-5 md:-mt-5")} aria-label={t('rooms.unreadMessages', { count: badge })}>
+        <span className={cn("min-w-5 rounded-full bg-brand-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white", (mobileCompact ? "absolute ml-5 -mt-5" : collapsed && "md:absolute md:ml-5 md:-mt-5"))} aria-label={t('rooms.unreadMessages', { count: badge })}>
           {badge > 99 ? '99+' : badge}
         </span>
       )}
@@ -136,7 +137,7 @@ function useInboxUnread(user: AppUser) {
   return mailcow.enabled && mailcow.connected ? Math.max(0, inbox?.unread ?? 0) : 0
 }
 
-function MailSidebarLinks({ user, unread, close, collapsed }: Readonly<{ user: AppUser; unread: number; close?: () => void; collapsed?: boolean }>) {
+function MailSidebarLinks({ user, unread, close, collapsed, mobileCompact = false }: Readonly<{ user: AppUser; unread: number; close?: () => void; collapsed?: boolean; mobileCompact?: boolean }>) {
   const { t } = useI18n()
   const mailcow = useMailcowNavigation(user)
   const currentView = useRouterState({ select: state => {
@@ -162,8 +163,8 @@ function MailSidebarLinks({ user, unread, close, collapsed }: Readonly<{ user: A
           currentView === tab && 'bg-brand-900/30 text-brand-400')}
       >
         <Icon size={16} aria-hidden="true" />
-        <span className={cn('flex-1', collapsed && 'md:hidden')}>{t(tab === 'inbox' ? 'mailcowModule.tab' : `mailcowWorkspace.${tab}`)}</span>
-        {tab === 'inbox' && unread > 0 && <span className={cn('min-w-5 rounded-full bg-brand-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white', collapsed && 'md:absolute md:ml-5 md:-mt-5')} aria-label={t('mailcowWorkspace.unreadMessages', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
+        <span className={cn('flex-1', (mobileCompact ? 'hidden' : collapsed && 'md:hidden'))}>{t(tab === 'inbox' ? 'mailcowModule.tab' : `mailcowWorkspace.${tab}`)}</span>
+        {tab === 'inbox' && unread > 0 && <span className={cn('min-w-5 rounded-full bg-brand-600 px-1.5 py-0.5 text-center text-[10px] font-semibold leading-none text-white', (mobileCompact ? 'absolute ml-5 -mt-5' : collapsed && 'md:absolute md:ml-5 md:-mt-5'))} aria-label={t('mailcowWorkspace.unreadMessages', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
       </Link>
     )
   })
@@ -773,13 +774,15 @@ function SidebarTopPlayer({ playlist, currentTrack, playerTarget, open, onToggle
       )
 }
 
-function SidebarHeader({ collapsed, onToggleCollapsed, t }: Readonly<{
+function SidebarHeader({ collapsed, onToggleCollapsed, onClose, t }: Readonly<{
   collapsed: boolean
   onToggleCollapsed: () => void
+  onClose?: () => void
   t: ReturnType<typeof useI18n>['t']
 }>) {
   return (
         <div className={cn("px-2 h-14 flex items-center gap-1 border-b border-zinc-200 dark:border-(--app-border) shrink-0", collapsed && "md:justify-center")}>
+          {/SharedriveAndroid\//.test(navigator.userAgent) && <button type="button" onClick={onClose} className="p-2 rounded-lg text-muted hover:bg-(--app-border) md:hidden" aria-label={t('nav.collapse')} title={t('nav.collapse')}><PanelLeftClose size={18} /></button>}
           <button type="button" onClick={onToggleCollapsed} className="hidden md:flex p-2 rounded-lg text-muted hover:bg-(--app-border)" aria-label={t(collapsed ? 'nav.expand' : 'nav.collapse')} title={t(collapsed ? 'nav.expand' : 'nav.collapse')}>{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button>
           <div className={cn("rounded-md bg-[#171b27] px-1.5 py-1 shadow-sm dark:bg-transparent dark:px-0 dark:py-0 dark:shadow-none", collapsed && "md:hidden")}>
             <img src="/logo_name.png" alt="Sharedrive" className="h-7 w-auto" />
@@ -806,7 +809,7 @@ function SidebarQuota({ quota, used, pct, collapsed }: Readonly<{ quota: number;
         )
 }
 
-export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed, playerTarget }: Readonly<{ isOpen?: boolean; onClose?: () => void; collapsed: boolean; onToggleCollapsed: () => void; playerTarget: HTMLDivElement | null }>) {
+export function Sidebar({ isOpen = false, onOpen, onClose, collapsed, onToggleCollapsed, playerTarget }: Readonly<{ isOpen?: boolean; onOpen?: () => void; onClose?: () => void; collapsed: boolean; onToggleCollapsed: () => void; playerTarget: HTMLDivElement | null }>) {
   const { user, logout } = useAuth()
   const qc = useQueryClient()
   const state = useRouterState()
@@ -920,6 +923,23 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
 
   return (
     <>
+      {/SharedriveAndroid\//.test(navigator.userAgent) && (
+        <aside className="app-chrome relative z-20 flex h-dvh w-14 shrink-0 flex-col overflow-y-auto border-r border-zinc-200 bg-white dark:border-(--app-border) dark:bg-(--app-chrome-bg) md:hidden" aria-label="Sharedrive">
+          <button type="button" className="flex h-14 shrink-0 items-center justify-center text-muted hover:bg-(--app-border)" onClick={onOpen} aria-label={t('nav.expand')} title={t('nav.expand')}>
+            <PanelLeftOpen size={18} />
+          </button>
+          <nav className="space-y-0.5 px-2 py-3">
+            {(isGuest ? accountNav : visibleMainNav).map(item => (
+              <NavLink key={item.to} item={item} mobileCompact badge={item.to === '/rooms' ? unreadChatMessages : 0} />
+            ))}
+            <MailSidebarLinks user={user} unread={unreadMail} mobileCompact />
+            {user?.is_admin && <>
+              <div className="my-2 border-t border-zinc-200 dark:border-(--app-border)" />
+              {adminNav.map(item => <NavLink key={item.to} item={item} mobileCompact />)}
+            </>}
+          </nav>
+        </aside>
+      )}
       {isOpen && (
         <button
           type="button"
@@ -936,12 +956,12 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
         'md:relative md:translate-x-0 md:z-auto',
         collapsed ? 'md:w-14' : 'md:w-60',
       ].join(' ')}>
-        <SidebarHeader collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} t={t} />
+        <SidebarHeader collapsed={collapsed} onToggleCollapsed={onToggleCollapsed} onClose={onClose} t={t} />
 
         <div className="flex-1 overflow-y-auto min-h-0">
           <nav className="px-2 py-3 space-y-0.5">
             {(isGuest ? accountNav : visibleMainNav).map(item => (
-              <NavLink key={item.to} item={item} collapsed={collapsed} badge={item.to === '/rooms' ? unreadChatMessages : 0} />
+              <NavLink key={item.to} item={item} collapsed={collapsed} onNavigate={onClose} badge={item.to === '/rooms' ? unreadChatMessages : 0} />
             ))}
             <MailSidebarLinks user={user} unread={unreadMail} close={onClose} collapsed={collapsed} />
           </nav>
@@ -978,7 +998,7 @@ export function Sidebar({ isOpen = false, onClose, collapsed, onToggleCollapsed,
               </div>
               <nav className="px-2 pb-3 space-y-0.5">
                 {adminNav.map(item => (
-                  <NavLink key={item.to} item={item} collapsed={collapsed} />
+                  <NavLink key={item.to} item={item} collapsed={collapsed} onNavigate={onClose} />
                 ))}
               </nav>
             </>

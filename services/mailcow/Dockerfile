@@ -1,4 +1,4 @@
-FROM node:22.23.5-alpine
+FROM node:26.15.1-alpine
 WORKDIR /app
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --ignore-scripts

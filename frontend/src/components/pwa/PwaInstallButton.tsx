@@ -26,7 +26,7 @@ export function PwaInstallButton({ label, title, className, iconSize = 17, unava
     }
   }, [])
 
-  if (isStandalone()) return null
+  if (isStandalone() || /SharedriveAndroid\//.test(navigator.userAgent)) return null
 
   return (
     <button type="button" className={className} title={title} onClick={() => {

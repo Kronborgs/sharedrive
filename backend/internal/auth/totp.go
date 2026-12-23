@@ -183,7 +183,7 @@ func (s *TOTPService) ListMethods(ctx context.Context, userID string) ([]MFAMeth
 		return nil, err
 	}
 	defer rows.Close()
-	var methods []MFAMethod
+	methods := make([]MFAMethod, 0)
 	for rows.Next() {
 		var method MFAMethod
 		if err := rows.Scan(&method.ID, &method.MethodType, &method.Label, &method.EmailAddress, &method.IsActive, &method.LastUsedAt, &method.DisabledAt, &method.CreatedAt); err != nil {

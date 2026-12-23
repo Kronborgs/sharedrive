@@ -111,8 +111,8 @@ export function confirmTOTPSetup(code: string, label?: string): Promise<TOTPConf
   return api.post<TOTPConfirmData>('/api/v1/me/totp/confirm', { code, label })
 }
 
-export function fetchMFAMethods(): Promise<MFAMethod[]> {
-  return api.get<MFAMethod[]>('/api/v1/me/mfa')
+export async function fetchMFAMethods(): Promise<MFAMethod[]> {
+  return (await api.get<MFAMethod[] | null>('/api/v1/me/mfa')) ?? []
 }
 
 export function requestEmailMFA(): Promise<{ sent: boolean }> {
